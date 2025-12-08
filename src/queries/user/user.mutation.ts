@@ -24,6 +24,7 @@ export const useUpdateProfile = () => {
     onSuccess: () => {
       toast.success("Profile updated successfully");
       queryClient.invalidateQueries({ queryKey: ["user-by-id"] });
+      queryClient.invalidateQueries({ queryKey: ["current-user"] });
     },
     onError: (err: any) => {
       toast.error(err?.response?.data?.message || "Failed to update profile");

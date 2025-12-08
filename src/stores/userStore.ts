@@ -1,10 +1,21 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 export interface UserInfo {
-  _id:string
+  _id: string;
   slug: string;
   name: string;
   avatar: string;
+  email?: string;
+  bio?: string;
+  education?: string;
+  jobTitle?: string;
+  organization?: string;
+  interest?: string[];
+  achievements?: string[];
+  isAadhaarVerified?: boolean;
+  city?: string;
+  state?: string;
+  country?: string;
 }
 interface UserState {
   user: UserInfo | null;
@@ -31,6 +42,6 @@ export const useUserStore = create<UserState>()(
           sessionStorage.removeItem(name);
         },
       },
-    }
-  )
+    },
+  ),
 );

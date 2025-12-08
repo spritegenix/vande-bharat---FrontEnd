@@ -4,7 +4,7 @@ export interface User {
   slug?: string;
   email?: string;
   name?: string;
-  role?: 'user' | 'admin' | string;
+  role?: "user" | "admin" | string;
   bio?: string;
   interest?: string[];
   avatar?: string;
@@ -17,7 +17,20 @@ export interface User {
   country?: string;
   pincode?: string;
   socialLinks?: any[]; // Or define a SocialLink[] interface if structured
-  posts?: any[];       // Or Post[]
+  education?: string;
+  jobTitle?: string;
+  organization?: string;
+  achievements?: string[];
+
+  isAadhaarVerified?: boolean;
+  aadhaarDetails?: {
+    name?: string;
+    dob?: string;
+    gender?: string;
+    verificationDate?: Date;
+  };
+
+  posts?: any[]; // Or Post[]
   likes?: any[];
   comments?: any[];
   followers?: any[];

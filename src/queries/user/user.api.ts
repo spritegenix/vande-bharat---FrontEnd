@@ -156,3 +156,8 @@ export const followingCommunities = async (
 
   return res.data.data;
 };
+
+export const initiateDigilockerVerification = async (axios: AxiosInstance) => {
+  const res = await axios.get("/verification/digilocker/init");
+  return res.data; // { url: string }
+};

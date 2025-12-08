@@ -1,26 +1,54 @@
+"use client";
+
 import React from "react";
-import { AboutSidebar } from "./AboutSidebar";
-import { AboutSection } from "./AboutSection";
 import Box from "@/components/elements/Box";
-import AboutUsForm from "./forms/AboutUsForm";
-import { useUserById } from "@/queries/user/user.queries";
-import { useQueryClient } from "@tanstack/react-query";
 import { User } from "@/types/user";
+import { PersonalInformation } from "./sections/PersonalInformation";
+import { Specializations } from "./sections/Specializations";
+import { Achievements } from "./sections/Achievements";
+import { useUserStore } from "@/stores/userStore";
+import { cn } from "@/lib/utils";
+
+import { useUserById } from "@/queries/user/user.queries";
 
 export default function About({ slug }: { slug?: string }) {
-  const queryClient = useQueryClient();
-  const cachedUser = queryClient.getQueryData(["user-by-id", slug]) as User;
+  const { data: cachedUser } = useUserById(slug);
+  const { user: currentUser } = useUserStore();
+
+  if (!cachedUser) return null;
+
+  const isOwner = currentUser?._id === cachedUser._id;
+  const hasSpecializations = cachedUser.interest && cachedUser.interest.length > 0;
+  const hasAchievements = cachedUser.achievements && cachedUser.achievements.length > 0;
+
+  // Show right column if owner (to edit) or if there is data
+  const showRightColumn = isOwner || hasSpecializations || hasAchievements;
+
+  // Shared Card Styles
+  const cardStyles =
+    "rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-900 dark:bg-gray-900";
 
   return (
-    <Box className="mx-4 flex flex-col gap-6 md:max-w-screen-md md:flex-row xl:mx-auto xl:max-w-screen-md">
-      {/* <aside className="w-full border-b-2 px-2 py-6 pr-3 md:w-64 md:border-b-0 md:border-r-2 md:border-gray-500">
-        <AboutSidebar />
-      </aside>
-      <main className="flex-1 px-2 py-6 pr-3">
-        <AboutSection />
-      </main> */}
-      <div className="flex-1 px-4">
-        <AboutUsForm userData={cachedUser.bio} userId={cachedUser._id} />
+    <Box className="mx-auto w-full max-w-7xl dark:bg-gray-900">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-start">
+        {/* Left Column: Personal Info Card */}
+        <div className={cn(cardStyles, "lg:col-span-5 xl:col-span-6")}>
+          <PersonalInformation user={cachedUser} />
+        </div>
+
+        {/* Right Column: Specializations & Achievements Grouped Card */}
+        {showRightColumn && (
+          <div className={cn(cardStyles, "flex flex-col gap-8 lg:col-span-5 xl:col-span-6")}>
+            <Specializations user={cachedUser} />
+
+            {/* Divider if both exist */}
+            {(isOwner || (hasSpecializations && hasAchievements)) && (
+              <div className="border-t border-gray-100 dark:border-gray-800" />
+            )}
+
+            <Achievements user={cachedUser} />
+          </div>
+        )}
       </div>
     </Box>
   );

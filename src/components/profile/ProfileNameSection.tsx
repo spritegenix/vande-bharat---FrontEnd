@@ -16,6 +16,8 @@ import { useUserStore } from "@/stores/userStore";
 import { useParams } from "next/navigation";
 import { useAuthAxios } from "@/lib/axios";
 import { useSendRequest } from "@/queries/user/user.mutation";
+import { initiateDigilockerVerification } from "@/queries/user/user.api";
+import { ShieldCheck } from "lucide-react";
 
 export default function ProfileNameSection({
   profileImage,
@@ -160,6 +162,33 @@ export default function ProfileNameSection({
                   : currentFollowStatus === "ACCEPTED"
                     ? "Following"
                     : "Follow"}
+              </Button>
+            )}
+          </div>
+        )}
+
+        {canEdit && (
+          <div className="flex gap-2 md:m-5 md:mr-9">
+            {user?.isAadhaarVerified ? (
+              <Button
+                className="border border-green-200 bg-green-100 px-4 py-2 text-green-700 hover:bg-green-200"
+                variant="ghost"
+              >
+                <ShieldCheck className="mr-2 hidden h-4 w-4" /> Verified
+              </Button>
+            ) : (
+              <Button
+                className="bg-orange-600 px-4 py-2 text-white hover:bg-orange-700"
+                onClick={async () => {
+                  try {
+                    const { url } = await initiateDigilockerVerification(axios);
+                    if (url) window.location.href = url;
+                  } catch (error) {
+                    toast.error("Failed to initiate verification");
+                  }
+                }}
+              >
+                Verify Aadhaar
               </Button>
             )}
           </div>
