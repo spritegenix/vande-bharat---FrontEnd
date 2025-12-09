@@ -26,10 +26,10 @@ export default function About({ slug }: { slug?: string }) {
 
   // Shared Card Styles
   const cardStyles =
-    "rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-900 dark:bg-gray-900";
+    "rounded-2xl border border-gray-200 dark:border-gray-600 bg-white p-6 shadow-sm  dark:bg-gray-900";
 
   return (
-    <Box className="mx-auto w-full max-w-7xl dark:bg-gray-900">
+    <Box className="mx-auto w-full max-w-7xl shadow-none dark:bg-inherit">
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-start">
         {/* Left Column: Personal Info Card */}
         <div className={cn(cardStyles, "lg:col-span-5 xl:col-span-6")}>

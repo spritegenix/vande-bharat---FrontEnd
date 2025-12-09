@@ -153,10 +153,7 @@ export default function ProfileNameSection({
         {!canEdit && (
           <div className="md:m-5 md:mr-9">
             {currentFollowStatus !== "REJECTED" && (
-              <Button
-                className="px-4 py-2 text-gray-900 dark:bg-offwhite"
-                onClick={() => handleFollow(profileId)}
-              >
+              <Button className="px-4 py-2" onClick={() => handleFollow(profileId)}>
                 {currentFollowStatus === "PENDING"
                   ? "Requested"
                   : currentFollowStatus === "ACCEPTED"
@@ -178,7 +175,7 @@ export default function ProfileNameSection({
               </Button>
             ) : (
               <Button
-                className="bg-orange-600 px-4 py-2 text-white hover:bg-orange-700"
+                className="px-4 py-2 text-white"
                 onClick={async () => {
                   try {
                     const { url } = await initiateDigilockerVerification(axios);

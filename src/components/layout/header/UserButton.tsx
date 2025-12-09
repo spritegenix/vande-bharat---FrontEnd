@@ -113,7 +113,9 @@ export default function UserProfile({ className }: UserButtonProps) {
               exit={{ x: "-100%" }}
               transition={{ type: "tween", duration: 0.2 }}
             >
-              <DropdownMenuLabel className="m-3">Logged in as @{user?.name}</DropdownMenuLabel>
+              <DropdownMenuLabel className="m-3">
+                {user?.name ? `Logged in as @${user.name}` : "Logged in"}
+              </DropdownMenuLabel>
               {/* <DropdownMenuLabel className="flex justify-center">
                 <Button
                   leftIcon={<PiUserSwitch className="text-xl" />}
