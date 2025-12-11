@@ -1,0 +1,70 @@
+import { ReactNode } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { LayoutDashboard, Users, Flag, UsersRound, LogOut } from "lucide-react";
+import { useUser } from "@clerk/nextjs";
+
+const navigation = [
+  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { name: "Reports", href: "/admin/reports", icon: Flag },
+  { name: "Users", href: "/admin/users", icon: Users },
+  { name: "Communities", href: "/admin/communities", icon: UsersRound },
+  // { name: 'Marketplace', href: '/admin/marketplace', icon: ShoppingBag },
+];
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const { user, isLoaded } = useUser();
+  const router = useRouter();
+
+  // Basic role check - in production use middleware/metadata
+  if (isLoaded && user?.publicMetadata?.role !== "admin") {
+    // Optional: Redirect or show unauthorized
+    // For now we assume middleware handles protection or we just show layout
+  }
+
+  return (
+    <div className="flex min-h-screen bg-gray-50">
+      {/* Sidebar */}
+      <div className="fixed inset-y-0 left-0 z-50 w-64 border-r border-gray-200 bg-white">
+        <div className="flex h-16 items-center justify-center border-b border-gray-200">
+          <span className="bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-xl font-bold text-transparent">
+            SuperAdmin
+          </span>
+        </div>
+
+        <nav className="space-y-1 p-4">
+          {navigation.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`flex items-center rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-orange-50 text-orange-600"
+                    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                }`}
+              >
+                <item.icon
+                  className={`mr-3 h-5 w-5 ${isActive ? "text-orange-500" : "text-gray-400"}`}
+                />
+                {item.name}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="absolute bottom-0 w-full border-t border-gray-200 p-4">
+          <button className="flex w-full items-center rounded-lg px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
+            <LogOut className="mr-3 h-5 w-5" />
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="ml-64 flex-1 p-8">{children}</div>
+    </div>
+  );
+}
