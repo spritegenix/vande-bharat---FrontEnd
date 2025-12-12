@@ -2,6 +2,7 @@
 import AdminLayout from "@/components/layout/AdminLayout";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Trash2 } from "lucide-react";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const router = useRouter();

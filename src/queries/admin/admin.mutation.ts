@@ -1,9 +1,18 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAdminAxios } from "@/lib/axios";
-import { deleteCommunity, toggleUserBlockStatus, updateReportStatus } from "./admin.api";
+import {
+  deleteCommunity,
+  deletePost,
+  restoreCommunity,
+  restorePost,
+  toggleUserBlockStatus,
+  updateReportStatus,
+  deleteMarketplaceItem,
+  restoreMarketplaceItem,
+} from "./admin.api";
 import { toast } from "sonner";
 
-export const useDeleteCommunityMutation = () => {
+export const useDeleteCommunityMutation = (onSuccessCallback?: () => void) => {
   const axios = useAdminAxios();
   const queryClient = useQueryClient();
 
@@ -12,6 +21,7 @@ export const useDeleteCommunityMutation = () => {
     onSuccess: () => {
       toast.success("Community deleted");
       queryClient.invalidateQueries({ queryKey: ["admin-communities"] });
+      onSuccessCallback?.();
     },
     onError: (error: any) => {
       toast.error(error.message || "Delete failed");
@@ -19,7 +29,7 @@ export const useDeleteCommunityMutation = () => {
   });
 };
 
-export const useToggleUserBlockMutation = () => {
+export const useToggleUserBlockMutation = (onSuccessCallback?: () => void) => {
   const axios = useAdminAxios();
   const queryClient = useQueryClient();
 
@@ -28,6 +38,8 @@ export const useToggleUserBlockMutation = () => {
     onSuccess: (data) => {
       toast.success("User status updated");
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+      onSuccessCallback?.();
     },
     onError: (error: any) => {
       toast.error(error.message || "Failed to update user status");
@@ -40,7 +52,7 @@ export const useUpdateReportStatusMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (variables: { reportId: string; status: "RESOLVED" | "DISMISSED" }) =>
+    mutationFn: (variables: { reportId: string; status: "RESOLVED" | "DISMISSED" | "PENDING" }) =>
       updateReportStatus(axios, variables),
     onSuccess: (data, variables) => {
       toast.success(`Report ${variables.status.toLowerCase()}`);
@@ -48,6 +60,93 @@ export const useUpdateReportStatusMutation = () => {
     },
     onError: (error: any) => {
       toast.error(error.message || "Failed to update report");
+    },
+  });
+};
+
+export const useDeletePostMutation = (onSuccessCallback?: () => void) => {
+  const axios = useAdminAxios();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (postId: string) => deletePost(axios, postId),
+    onSuccess: () => {
+      toast.success("Post deleted");
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+      onSuccessCallback?.();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Delete failed");
+    },
+  });
+};
+
+export const useRestorePostMutation = (onSuccessCallback?: () => void) => {
+  const axios = useAdminAxios();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (postId: string) => restorePost(axios, postId),
+    onSuccess: () => {
+      toast.success("Post restored");
+      queryClient.invalidateQueries({ queryKey: ["admin-deleted-posts"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] }); // Invalidate reports on restore
+      onSuccessCallback?.();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Restore failed");
+    },
+  });
+};
+
+export const useRestoreCommunityMutation = (onSuccessCallback?: () => void) => {
+  const axios = useAdminAxios();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (communityId: string) => restoreCommunity(axios, communityId),
+    onSuccess: () => {
+      toast.success("Community restored");
+      queryClient.invalidateQueries({ queryKey: ["admin-deleted-communities"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] }); // Invalidate reports on restore
+      onSuccessCallback?.();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Restore failed");
+    },
+  });
+};
+
+export const useDeleteMarketplaceItemMutation = (onSuccessCallback?: () => void) => {
+  const axios = useAdminAxios();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (itemId: string) => deleteMarketplaceItem(axios, itemId),
+    onSuccess: () => {
+      toast.success("Item deleted");
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+      onSuccessCallback?.();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Delete failed");
+    },
+  });
+};
+
+export const useRestoreMarketplaceItemMutation = (onSuccessCallback?: () => void) => {
+  const axios = useAdminAxios();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (itemId: string) => restoreMarketplaceItem(axios, itemId),
+    onSuccess: () => {
+      toast.success("Item restored");
+      queryClient.invalidateQueries({ queryKey: ["admin-deleted-marketplace"] });
+      onSuccessCallback?.();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Restore failed");
     },
   });
 };

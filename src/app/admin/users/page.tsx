@@ -5,15 +5,26 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { useAdminUsers } from "@/queries/admin/admin.queries";
+import { useAdminUsers, useAdminBannedUsers } from "@/queries/admin/admin.queries";
 import { useToggleUserBlockMutation } from "@/queries/admin/admin.mutation";
 
 export default function UsersPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [activeTab, setActiveTab] = useState("active");
 
-  const { data, isLoading } = useAdminUsers(page, search);
+  const { data: activeUsersData, isLoading: isActiveLoading } = useAdminUsers(page, search, 10, {
+    enabled: activeTab === "active",
+  });
+
+  const { data: bannedUsersData, isLoading: isBannedLoading } = useAdminBannedUsers(page, 10, {
+    enabled: activeTab === "banned",
+  });
+
   const { mutate: toggleBlockUser } = useToggleUserBlockMutation();
+
+  const data = activeTab === "active" ? activeUsersData : bannedUsersData;
+  const isLoading = activeTab === "active" ? isActiveLoading : isBannedLoading;
 
   const users = data?.data?.users || [];
   const totalPages = data?.data?.pagination?.pages || 1;
@@ -24,17 +35,49 @@ export default function UsersPage() {
         <h1 className="text-2xl font-bold text-gray-900">Users Management</h1>
       </div>
 
-      {/* Search */}
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
-        <Input
-          type="text"
-          placeholder="Search by name or email..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-10"
-        />
+      {/* Tabs */}
+      <div className="flex space-x-4 border-b border-gray-200">
+        <button
+          onClick={() => {
+            setActiveTab("active");
+            setPage(1);
+          }}
+          className={`px-4 py-2 text-sm font-medium ${
+            activeTab === "active"
+              ? "border-b-2 border-orange-500 text-orange-600"
+              : "text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          Active Users
+        </button>
+        <button
+          onClick={() => {
+            setActiveTab("banned");
+            setPage(1);
+          }}
+          className={`px-4 py-2 text-sm font-medium ${
+            activeTab === "banned"
+              ? "border-b-2 border-orange-500 text-orange-600"
+              : "text-gray-500 hover:text-gray-700"
+          }`}
+        >
+          Banned Users
+        </button>
       </div>
+
+      {/* Search - Only show for Active tab since Banned API might not support search yet (checking query signature) */}
+      {activeTab === "active" && (
+        <div className="relative max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+          <Input
+            type="text"
+            placeholder="Search by name or email..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+      )}
 
       <div className="rounded-lg border border-gray-200 bg-white bg-clip-border shadow">
         <div className="overflow-x-auto">
@@ -80,7 +123,7 @@ export default function UsersPage() {
               ) : users.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-4 text-center text-sm text-gray-500">
-                    No users found.
+                    No {activeTab} users found.
                   </td>
                 </tr>
               ) : (
@@ -108,7 +151,7 @@ export default function UsersPage() {
                       </Badge>
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
-                      {user.isBlocked ? (
+                      {user.isBlocked || activeTab === "banned" ? (
                         <Badge variant="destructive">Blocked</Badge>
                       ) : (
                         <Badge
@@ -127,14 +170,14 @@ export default function UsersPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => toggleBlockUser(user._id)}
-                        className={`${user.isBlocked ? "text-green-600 hover:bg-green-50 hover:text-green-700" : "text-red-600 hover:bg-red-50 hover:text-red-700"}`}
+                        className={`${user.isBlocked || activeTab === "banned" ? "text-green-600 hover:bg-green-50 hover:text-green-700" : "text-red-600 hover:bg-red-50 hover:text-red-700"}`}
                       >
-                        {user.isBlocked ? (
+                        {user.isBlocked || activeTab === "banned" ? (
                           <CheckCircle className="mr-2 h-4 w-4" />
                         ) : (
                           <Ban className="mr-2 h-4 w-4" />
                         )}
-                        {user.isBlocked ? "Unblock" : "Block"}
+                        {user.isBlocked || activeTab === "banned" ? "Unblock" : "Block"}
                       </Button>
                     </td>
                   </tr>

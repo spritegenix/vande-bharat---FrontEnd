@@ -6,6 +6,9 @@ import { NumberComma } from "@/utils/NumberComma";
 import { useGetWishlist } from "@/queries/wishlist/wishlist.queries";
 import { formatPublishedDate } from "@/utils/dateSorter";
 import { formSchema } from "@/types/post";
+import { useState } from "react";
+import ReportModal from "@/components/reports/ReportModal";
+import { ShieldAlert } from "lucide-react";
 
 interface ProductDetailsDisplayProps {
   isEditing: boolean;
@@ -23,6 +26,7 @@ export default function ProductDetailsDisplay({
   categoryName,
 }: ProductDetailsDisplayProps) {
   const { data: wishlistData } = useGetWishlist();
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
   if (isEditing) {
     return null; // This component only displays when not editing
@@ -78,7 +82,28 @@ export default function ProductDetailsDisplay({
           <span className="w-24 text-sm text-neutral-400">Category:</span>
           <span className="text-sm text-neutral-500">{categoryName}</span>
         </div>
+        <div className="flex items-center">
+          <span className="w-24 text-sm text-neutral-400">Category:</span>
+          <span className="text-sm text-neutral-500">{categoryName}</span>
+        </div>
+
+        <div className="mt-4 border-t border-gray-100 pt-4">
+          <button
+            onClick={() => setIsReportModalOpen(true)}
+            className="flex items-center text-sm font-medium text-red-500 hover:text-red-700"
+          >
+            <ShieldAlert className="mr-2 h-4 w-4" />
+            Report this item
+          </button>
+        </div>
       </div>
+
+      <ReportModal
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        targetType="Marketplace"
+        targetId={marketplaceItemId}
+      />
 
       <div className="mb-6">
         <h3 className="mb-3 text-lg dark:text-white">Description</h3>

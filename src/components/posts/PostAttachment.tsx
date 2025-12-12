@@ -38,6 +38,7 @@ export default function PostAttachment({ post }: { post: Post }) {
                     width={500}
                     height={300}
                     className="h-full w-full object-cover"
+                    unoptimized
                   />
                 ) : (
                   <video src={file.url} controls className="h-full w-full rounded object-cover" />

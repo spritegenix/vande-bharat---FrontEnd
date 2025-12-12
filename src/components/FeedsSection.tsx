@@ -20,6 +20,7 @@ import PostAttachment from "./posts/PostAttachment";
 import { useInView } from "react-intersection-observer";
 import { redirect } from "next/navigation";
 import { useSendRequest, useUnfriend } from "@/queries/user/user.mutation";
+import ReportMenu from "./reports/ReportMenu";
 
 interface FeedsSectionProps {
   posts: Post[];
@@ -160,6 +161,9 @@ const FeedsSection: React.FC<FeedsSectionProps> = ({
                     Follow
                   </Button>
                 )}
+                <div className="ml-auto">
+                  <ReportMenu post={post} />
+                </div>
               </div>
 
               <div className="flex items-center justify-between">

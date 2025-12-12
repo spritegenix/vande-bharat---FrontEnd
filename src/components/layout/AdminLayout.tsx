@@ -1,15 +1,16 @@
 import { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Users, Flag, UsersRound, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, Flag, UsersRound, LogOut, ShieldAlert } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
+import { toast } from "sonner";
 
 const navigation = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { name: "Reports", href: "/admin/reports", icon: Flag },
   { name: "Users", href: "/admin/users", icon: Users },
   { name: "Communities", href: "/admin/communities", icon: UsersRound },
-  // { name: 'Marketplace', href: '/admin/marketplace', icon: ShoppingBag },
+  { name: "Marketplace Reports", href: "/admin/reports/marketplace", icon: ShieldAlert },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -22,6 +23,16 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     // Optional: Redirect or show unauthorized
     // For now we assume middleware handles protection or we just show layout
   }
+
+  const handleSignOut = () => {
+    try {
+      localStorage.removeItem("admin_token");
+      toast.success("Signed out successfully");
+      router.push("/admin/login");
+    } catch (error) {
+      toast.error("Failed to sign out");
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -56,7 +67,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="absolute bottom-0 w-full border-t border-gray-200 p-4">
-          <button className="flex w-full items-center rounded-lg px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">
+          <button
+            onClick={handleSignOut}
+            className="flex w-full items-center rounded-lg px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+          >
             <LogOut className="mr-3 h-5 w-5" />
             Sign Out
           </button>
