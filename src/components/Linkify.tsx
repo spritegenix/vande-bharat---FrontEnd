@@ -42,11 +42,7 @@ function LinkifyHashtag({ children }: LinkifyProps) {
       regex={/(#[a-zA-Z0-9_-]+)/}
       component={(match, key) => {
         return (
-          <Link
-            key={key}
-            href={`/hashtag/${match.slice(1)}`}
-            className="text-primary hover:underline"
-          >
+          <Link key={key} href={`/tags/${match.slice(1)}`} className="text-primary hover:underline">
             {match}
           </Link>
         );
