@@ -11,7 +11,8 @@ export const useTrendingTags = () => {
   return useQuery({
     queryKey: ["trending-tags"],
     queryFn: () => fetchTrendingTags(axios),
-    staleTime: 1000 * 60 * 1, // 1 min
+    staleTime: 1000 * 60 * 5, // 5 mins
+    refetchOnWindowFocus: false,
   });
 };
 
@@ -20,7 +21,8 @@ export const useSuggestedPeople = () => {
   return useQuery({
     queryKey: ["suggested-people"],
     queryFn: () => fetchSuggestedPeople(axios),
-    staleTime: 1000 * 60 * 1,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
   });
 };
 
@@ -29,6 +31,7 @@ export const useSuggestedCommunities = () => {
   return useQuery({
     queryKey: ["suggested-communities"],
     queryFn: () => fetchSuggestedCommunities(axios),
-    staleTime: 1000 * 60 * 1,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
   });
 };
