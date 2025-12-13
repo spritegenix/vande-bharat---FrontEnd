@@ -164,7 +164,7 @@ export default function ProfileNameSection({
           </div>
         )}
 
-        {canEdit && (
+        {/* {canEdit && (
           <div className="flex gap-2 md:m-5 md:mr-9">
             {user?.isAadhaarVerified ? (
               <Button
@@ -189,7 +189,7 @@ export default function ProfileNameSection({
               </Button>
             )}
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { formatPublishedDate } from "@/utils/dateSorter";
 import { Post } from "@/types/post";
 export default function PostHeader({ post }: { post: Post }) {
   return (
-    <div className="flex gap-x-2">
+    <div className="flex items-center gap-x-3">
       <Avatar>
         <AvatarImage src={post?.userId?.avatar} />
         <AvatarFallback>
@@ -19,11 +19,15 @@ export default function PostHeader({ post }: { post: Post }) {
           />
         </AvatarFallback>
       </Avatar>
-      <div className="text-md flex flex-col gap-1 font-semibold">
-        <Link href={`/profile/${post?.userId?.slug}`}>
-          <p>{post?.userId?.name}</p>
+      <div className="flex flex-col">
+        <Link href={`/profile/${post?.userId?.slug}`} className="hover:underline">
+          <p className="font-bold text-gray-900 dark:text-gray-100">{post?.userId?.name}</p>
         </Link>
-        <p className="text-sm font-normal text-gray-500">{formatPublishedDate(post?.createdAt)}</p>
+        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+          <span>@{post?.userId?.slug}</span>
+          <span>•</span>
+          <span>{formatPublishedDate(post?.createdAt)}</span>
+        </div>
       </div>
     </div>
   );

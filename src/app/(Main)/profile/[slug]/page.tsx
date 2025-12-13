@@ -1,5 +1,5 @@
 "use client";
-import LoadingSpinner from "@/components/common/LoadingSpinner";
+import ProfileSkeleton from "@/components/skeletons/ProfileSkeleton";
 import CoverImage from "@/components/profile/CoverImage";
 import ProfileCategory from "@/components/profile/ProfileCategory";
 import { useCurrentUser, useUserById } from "@/queries/user/user.queries";
@@ -14,7 +14,7 @@ export default function IndividualProfilePage() {
   // const { data, isLoading, isError } = useCurrentUser({ fields: "banner,name,avatar,slug" });
   const { data: user, isLoading, isError } = useUserById(usersSlug);
 
-  if (isLoading) return <LoadingSpinner />;
+  if (isLoading) return <ProfileSkeleton />;
   if (isError) return <p>Failed to load user.</p>;
   return (
     <div>

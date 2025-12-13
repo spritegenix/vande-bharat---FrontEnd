@@ -5,12 +5,25 @@ import Link from "next/link";
 import UserProfile from "./UserButton";
 import { UserButton, useUser } from "@clerk/nextjs";
 
-export default function AuthButton() {
+interface AuthButtonProps {
+  className?: string;
+  variant?: string;
+  size?: "sm" | "md" | "lg";
+}
+
+export default function AuthButton({ className, variant, size }: AuthButtonProps) {
   const { user } = useUser();
   return (
     <>
       {!user ? (
-        <Button as={Link} href="/login?redirect_url=/feed" prefetch={true}>
+        <Button
+          as={Link}
+          href="/login?redirect_url=/feed"
+          prefetch={true}
+          className={className}
+          variant={variant}
+          size={size}
+        >
           Log In
         </Button>
       ) : (

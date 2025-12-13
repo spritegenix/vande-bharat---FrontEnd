@@ -227,6 +227,30 @@ export default function AdminReportViewModal({
             <p className="bg-gray-50 p-3 text-sm">{item.description}</p>
           </div>
         );
+      case "Comment":
+        const comment = targetId;
+        return (
+          <div className="space-y-4">
+            {comment.isDeleted && (
+              <div className="rounded bg-red-100 p-2 text-center font-bold text-red-700">
+                Deleted
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <Avatar className="h-10 w-10">
+                <AvatarImage src={comment.userId?.avatar} />
+                <AvatarFallback>{comment.userId?.name?.[0]}</AvatarFallback>
+              </Avatar>
+              <div>
+                <p className="font-semibold">{comment.userId?.name}</p>
+                <p className="text-xs text-gray-500">
+                  {new Date(comment.createdAt).toLocaleDateString()}
+                </p>
+              </div>
+            </div>
+            <p className="bg-gray-50 p-3 text-sm">{comment.content}</p>
+          </div>
+        );
       default:
         return <p>Unknown Type</p>;
     }

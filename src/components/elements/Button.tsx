@@ -28,11 +28,13 @@ export default function Button({
       case "primary":
         return `bg-primary dark:bg-primary text-white hover:bg-bg1/80 ${disabled ? "bg-bg1/80 cursor-not-allowed" : ""}`;
       case "green":
-        return "bg-green-500 text-white hover:bg-green-500/80";
+        return "bg-green-600 text-white hover:bg-green-700 shadow-md";
       case "primary-gradient":
         return "bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-500";
       case "white":
         return "bg-white text-black hover:bg-gray-100/80 border border-gray-300";
+      case "orange":
+        return "bg-orange-600 text-white hover:bg-orange-700 shadow-md";
       default:
         return "";
     }

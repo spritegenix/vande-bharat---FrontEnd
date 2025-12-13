@@ -4,6 +4,7 @@ import {
   fetchBookmarkedPosts,
   fetchPopularPosts,
   fetchPosts,
+  fetchPostsByTag,
   userPosts,
 } from "./posts.api";
 import { CreatePostPayload } from "@/types/post";
@@ -22,7 +23,7 @@ export const useFetchPosts = () => {
   const axios = useAuthAxios();
   return useInfiniteQuery({
     queryKey: ["fetch-posts"],
-    queryFn: ({ pageParam = null }) => fetchPosts(pageParam, axios), 
+    queryFn: ({ pageParam = null }) => fetchPosts(pageParam, axios),
     getNextPageParam: (lastPage) => lastPage?.nextCursor ?? undefined,
     initialPageParam: null,
     staleTime: 1000 * 60 * 5,
@@ -64,11 +65,26 @@ export const useFetchPopularPosts = () => {
   const axios = useAuthAxios();
   return useInfiniteQuery({
     queryKey: ["fetch-popular-posts"],
-    queryFn: ({ pageParam = null }) => fetchPopularPosts(axios,pageParam),
+    queryFn: ({ pageParam = null }) => fetchPopularPosts(axios, pageParam),
     getNextPageParam: (lastPage) => lastPage?.nextCursor ?? undefined,
     initialPageParam: null,
     staleTime: 1000 * 60 * 5,
     retry: 1,
     refetchOnWindowFocus: false,
+  });
+};
+
+// Posts by tag
+export const useFetchTagPosts = (tag: string) => {
+  const axios = useAuthAxios();
+  return useInfiniteQuery({
+    queryKey: ["fetch-tag-posts", tag],
+    queryFn: ({ pageParam = null }) => fetchPostsByTag(axios, tag, pageParam),
+    getNextPageParam: (lastPage) => lastPage?.nextCursor ?? undefined,
+    initialPageParam: null,
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
+    refetchOnWindowFocus: false,
+    enabled: !!tag,
   });
 };

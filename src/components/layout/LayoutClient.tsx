@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { useCurrentUser } from "@/queries/user/user.queries";
 import { useUserStore } from "@/stores/userStore";
 import { useClerk, useUser } from "@clerk/nextjs";
+import RightSidebar from "./RightSidebar";
 
 export default function LayoutClient({ children }: any) {
   const [isLeftMenuOpen, setIsLeftMenuOpen] = useState(false);
@@ -66,8 +67,10 @@ export default function LayoutClient({ children }: any) {
             </motion.nav>
           )}
         </AnimatePresence>
-        <section className="col-span-12 min-h-screen lg:col-span-8">{children}</section>
-        <aside className="col-span-2 hidden border-l sm:block"></aside>
+        <section className="col-span-12 min-h-screen lg:col-span-7">{children}</section>
+        <aside className="col-span-3 hidden border-l sm:block">
+          <RightSidebar />
+        </aside>
       </Wrapper>
       <ScrollToTopButton />
     </>

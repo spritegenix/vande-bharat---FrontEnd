@@ -60,6 +60,28 @@ export const fetchPopularPosts = async (axios: AxiosInstance, pageParam: string 
   };
 };
 
+export const fetchPostsByTag = async (
+  axios: AxiosInstance,
+  tag: string,
+  pageParam: string | null = null,
+) => {
+  const response = await axios.get("/posts/all-posts", {
+    params: {
+      isLiked: true,
+      isBookmarked: true,
+      cursor: pageParam,
+      limit: 3,
+      tag: tag.startsWith("%23") ? tag.replace("%23", "") : tag, // handle potential double encoding or ensure clean tag
+    },
+    withCredentials: true,
+  });
+
+  return {
+    posts: response.data.data,
+    nextCursor: response.data.nextCursor ?? undefined,
+  };
+};
+
 export const userPosts = async (
   axios: AxiosInstance,
   { pageParam = null, slug }: { pageParam?: string | null; slug: string },

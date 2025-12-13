@@ -42,6 +42,7 @@ export const useSendRequest = () => {
       toast.success("Friend request sent");
       queryClient.invalidateQueries({ queryKey: ["fetch-posts"] });
       queryClient.invalidateQueries({ queryKey: ["friend-suggestions"] });
+      queryClient.invalidateQueries({ queryKey: ["suggested-people"] }); // Invalidate sidebar suggestions
       queryClient.invalidateQueries({ queryKey: ["bookmarked-posts"] });
       queryClient.invalidateQueries({ queryKey: ["allSent-requests"] });
       queryClient.invalidateQueries({ queryKey: ["user-by-id"] });
