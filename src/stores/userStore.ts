@@ -13,6 +13,7 @@ export interface UserInfo {
   interest?: string[];
   achievements?: string[];
   isAadhaarVerified?: boolean;
+  isBlocked?: boolean;
   city?: string;
   state?: string;
   country?: string;

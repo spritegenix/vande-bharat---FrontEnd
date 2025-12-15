@@ -1,7 +1,16 @@
 import { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Users, Flag, UsersRound, LogOut, ShieldAlert } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  Flag,
+  UsersRound,
+  LogOut,
+  ShieldAlert,
+  Trash2,
+} from "lucide-react";
+import { AdminThemeToggle } from "../admin/AdminThemeToggle";
 import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
 
@@ -35,10 +44,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 z-50 w-64 border-r border-gray-200 bg-white">
-        <div className="flex h-16 items-center justify-center border-b border-gray-200">
+      <div className="fixed inset-y-0 left-0 z-50 w-64 border-r border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
+        <div className="flex h-16 items-center justify-center border-b border-gray-200 dark:border-gray-800">
           <span className="bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-xl font-bold text-transparent">
             SuperAdmin
           </span>
@@ -53,8 +62,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 href={item.href}
                 className={`flex items-center rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-orange-50 text-orange-600"
-                    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                    ? "bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-500"
+                    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-50"
                 }`}
               >
                 <item.icon
@@ -66,10 +75,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           })}
         </nav>
 
-        <div className="absolute bottom-0 w-full border-t border-gray-200 p-4">
+        <div className="absolute bottom-0 w-full border-t border-gray-200 p-4 dark:border-gray-800">
+          <AdminThemeToggle className="mb-2" />
           <button
             onClick={handleSignOut}
-            className="flex w-full items-center rounded-lg px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+            className="flex w-full items-center rounded-lg px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10"
           >
             <LogOut className="mr-3 h-5 w-5" />
             Sign Out
@@ -78,7 +88,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       </div>
 
       {/* Main Content */}
-      <div className="ml-64 flex-1 p-8">{children}</div>
+      <div className="ml-64 flex-1 p-8 dark:bg-gray-900">{children}</div>
     </div>
   );
 }
