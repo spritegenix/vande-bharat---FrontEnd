@@ -121,10 +121,10 @@ export default function GlobalTypeHead() {
         renderMenu={(results, menuProps) => (
           <Menu
             {...menuProps}
-            className="absolute mt-5 w-full rounded-md border shadow-lg"
-            style={{ backgroundColor: "white", zIndex: 1000, top: "100%" }}
+            className="absolute mt-5 w-full rounded-md border bg-white shadow-lg"
+            style={{ zIndex: 1000, top: "100%" }}
           >
-            <div className="max-h-60 overflow-y-auto dark:bg-zinc-800">
+            <div className="max-h-60 overflow-y-auto bg-white dark:bg-zinc-800">
               {isLoading && <p className="p-0.5 text-sm">Loading...</p>}
               {results.length === 0 && !isLoading && (
                 <p className="p-0.5 text-sm text-gray-500">No results found.</p>
@@ -136,7 +136,6 @@ export default function GlobalTypeHead() {
                   position={index}
                   onClick={() => handleMenuItemClick(result)}
                   className="hover:bg-gray-100 dark:hover:bg-zinc-700"
-                  style={{ backgroundColor: "white" }}
                 >
                   <Card
                     avatar={result.avatar}
