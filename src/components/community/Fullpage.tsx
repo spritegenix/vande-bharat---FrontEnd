@@ -124,7 +124,7 @@ export default function Fullpage({ communitySlug }: { communitySlug: string }) {
               <TabsContent value="feed">
                 <div className="grid grid-cols-12 gap-6">
                   <div className="col-span-12">
-                    <Feed user={user} communitySlug={communitySlug} />
+                    {aboutContent?.isMember && <Feed user={user} communitySlug={communitySlug} />}
                     <FeedsSection
                       isLoading={isLoading}
                       isError={isError}

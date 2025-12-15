@@ -116,12 +116,12 @@ export default function CommunityBanner({ aboutContent }: { aboutContent: aboutC
                 className="w-full rounded-lg border border-neutral-300 px-3 py-2 hover:bg-neutral-50 dark:border-neutral-600 dark:bg-transparent dark:text-white dark:hover:bg-neutral-800 sm:w-auto"
               >
                 {aboutContent?.requestStatus === null && aboutContent?.isPrivate
-                  ? "➕ Send Request to Join"
+                  ? "Send Request to Join"
                   : aboutContent?.requestStatus === "PENDING"
                     ? "Request Sent"
                     : aboutContent?.requestStatus === "REJECTED"
-                      ? "➕ Join Community"
-                      : "➕ Join Community"}
+                      ? "Join Community"
+                      : "Join Community"}
               </button>
             )}
             <ShareMenu

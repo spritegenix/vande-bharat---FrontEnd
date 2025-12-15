@@ -75,6 +75,15 @@ const FeedsSection: React.FC<FeedsSectionProps> = ({
     );
   if (isError) return <p className="text-center text-red-500">Error loading posts.</p>;
 
+  if (!isLoading && posts.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-10 text-center">
+        <p className="text-lg font-semibold text-gray-600 dark:text-gray-400">No posts yet</p>
+        <p className="text-sm text-gray-500 dark:text-gray-500">Be the first to share something!</p>
+      </div>
+    );
+  }
+
   return (
     <div className="mb-2">
       {posts.map((post) => (
