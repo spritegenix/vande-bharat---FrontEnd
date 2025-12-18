@@ -20,9 +20,22 @@ export default function PostHeader({ post }: { post: Post }) {
         </AvatarFallback>
       </Avatar>
       <div className="flex flex-col">
-        <Link href={`/profile/${post?.userId?.slug}`} className="hover:underline">
-          <p className="font-bold text-gray-900 dark:text-gray-100">{post?.userId?.name}</p>
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-1">
+          <Link href={`/profile/${post?.userId?.slug}`} className="hover:underline">
+            <p className="font-bold text-gray-900 dark:text-gray-100">{post?.userId?.name}</p>
+          </Link>
+          {post?.communityId && (
+            <span className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400">
+              posted in{" "}
+              <Link
+                href={`/community/${post?.communityId?.slug}`}
+                className="font-semibold text-gray-900 hover:underline dark:text-gray-100"
+              >
+                {post?.communityId?.name}
+              </Link>
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
           <span>@{post?.userId?.slug}</span>
           <span>•</span>

@@ -73,14 +73,20 @@ export default function AdminReportViewModal({
 
     const options = { onSuccess: onClose };
 
+    // Helper to determine if we should restore (Admin/CommunityAdmin deleted) or Delete (Active or User deleted)
+    const shouldRestore = (item: any) =>
+      item.isDeleted && (item.deletionType === "ADMIN" || item.deletionType === "COMMUNITY_ADMIN");
+
     if (targetType === "Post") {
-      targetId.isDeleted ? restorePost(targetId._id, options) : deletePost(targetId._id, options);
+      shouldRestore(targetId)
+        ? restorePost(targetId._id, options)
+        : deletePost(targetId._id, options);
     } else if (targetType === "Community") {
-      targetId.isDeleted
+      shouldRestore(targetId)
         ? restoreCommunity(targetId._id, options)
         : deleteCommunity(targetId._id, options);
     } else if (targetType === "Marketplace") {
-      targetId.isDeleted
+      shouldRestore(targetId)
         ? restoreMarketplaceItem(targetId._id, options)
         : deleteMarketplaceItem(targetId._id, options);
     } else if (targetType === "User") {
@@ -98,15 +104,26 @@ export default function AdminReportViewModal({
   const getActionButtonText = () => {
     if (!targetId) return "Action Unavailable";
     if (targetType === "User") return targetId.isBlocked ? "Unban User" : "Ban User";
-    if (targetType === "Post" || targetType === "Community" || targetType === "Marketplace")
-      return targetId.isDeleted ? "Restore" : "Delete";
+    if (targetType === "Post" || targetType === "Community" || targetType === "Marketplace") {
+      // If deleted by ADMIN, allow Restore. Otherwise (Active, User deleted, or legacy), allow Delete.
+      if (
+        targetId.isDeleted &&
+        (targetId.deletionType === "ADMIN" || targetId.deletionType === "COMMUNITY_ADMIN")
+      )
+        return "Restore";
+      return "Delete";
+    }
     return "Take Action";
   };
 
   const getActionVariant = () => {
     if (!targetId) return "secondary";
     if (targetType === "User" && targetId.isBlocked) return "outline";
-    if (targetId.isDeleted) return "outline";
+    if (
+      targetId.isDeleted &&
+      (targetId.deletionType === "ADMIN" || targetId.deletionType === "COMMUNITY_ADMIN")
+    )
+      return "outline";
     return "destructive";
   };
 
@@ -116,11 +133,6 @@ export default function AdminReportViewModal({
         const post = targetId as Post;
         return (
           <div className="space-y-4">
-            {post.isDeleted && (
-              <div className="rounded bg-red-100 p-2 text-center font-bold text-red-700">
-                Content Deleted
-              </div>
-            )}
             <div className="flex items-center gap-2">
               <Avatar className="h-10 w-10">
                 <AvatarImage src={post.userId?.avatar} />
@@ -183,11 +195,6 @@ export default function AdminReportViewModal({
         const comm = targetId;
         return (
           <div className="space-y-4">
-            {comm.isDeleted && (
-              <div className="rounded bg-red-100 p-2 text-center font-bold text-red-700">
-                Deleted
-              </div>
-            )}
             <div className="relative h-32 w-full bg-gray-100">
               {comm.banner && (
                 <Image src={comm.banner} fill alt="Banner" className="object-cover" />
@@ -210,11 +217,6 @@ export default function AdminReportViewModal({
         const item = targetId;
         return (
           <div className="space-y-4">
-            {item.isDeleted && (
-              <div className="rounded bg-red-100 p-2 text-center font-bold text-red-700">
-                Deleted
-              </div>
-            )}
             {item.attachments?.[0] && (
               <img src={item.attachments[0].url} className="w-full rounded" alt={item.title} />
             )}
@@ -231,11 +233,6 @@ export default function AdminReportViewModal({
         const comment = targetId;
         return (
           <div className="space-y-4">
-            {comment.isDeleted && (
-              <div className="rounded bg-red-100 p-2 text-center font-bold text-red-700">
-                Deleted
-              </div>
-            )}
             <div className="flex items-center gap-2">
               <Avatar className="h-10 w-10">
                 <AvatarImage src={comment.userId?.avatar} />

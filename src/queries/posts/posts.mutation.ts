@@ -87,7 +87,7 @@ export const useCreatePost = () => {
         isLiked: false,
         isBookmarked: false,
         userId: { _id: "", slug: "", name: "", avatar: "" },
-        communitySlug: newPost?.communitySlug ? { slug: "", name: "", avatar: "" } : null,
+        communityId: newPost?.communitySlug ? { slug: "", name: "", avatar: "" } : null,
         requestStatus: "",
       };
 

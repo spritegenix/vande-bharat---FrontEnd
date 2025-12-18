@@ -126,31 +126,29 @@ export default function LandingPage() {
               {/* Feature 1: Large Card */}
               <motion.div
                 variants={fadeInUp}
-                className="group relative col-span-1 overflow-hidden rounded-3xl border border-neutral-200 bg-white p-8 shadow-xl transition-all hover:shadow-2xl dark:border-neutral-800 dark:bg-neutral-900 md:col-span-2 md:row-span-2"
+                className="group relative col-span-1 overflow-hidden rounded-3xl border border-neutral-200 bg-white p-8 shadow-xl transition-all hover:shadow-2xl md:col-span-2 md:row-span-2"
               >
-                <div className="absolute right-0 top-0 h-full w-1/2 bg-gradient-to-l from-orange-50 to-transparent opacity-50 dark:from-orange-900/10" />
+                <div className="absolute right-0 top-0 h-full w-1/2 bg-gradient-to-l from-orange-50 to-transparent opacity-50" />
                 <div className="relative z-10">
-                  <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 shadow-sm dark:bg-orange-900/30">
+                  <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 shadow-sm">
                     <Users size={32} />
                   </div>
-                  <h3 className="mb-4 text-3xl font-bold text-neutral-900 dark:text-white">
+                  <h3 className="mb-4 text-3xl font-bold text-neutral-900">
                     Vibrant Community Forums
                   </h3>
-                  <p className="mb-8 max-w-md text-lg text-neutral-600 dark:text-neutral-400">
+                  <p className="mb-8 max-w-md text-lg text-neutral-600">
                     Connect with thousands of historians, researchers, and enthusiasts. Engage in
                     deep discussions, share findings, and collaborate on projects that matter.
                   </p>
 
                   {/* Pseudo-UI Element for "Human" feel - Mock Chat Interface */}
-                  <div className="mt-8 flex flex-col gap-3 rounded-xl border border-neutral-100 bg-neutral-50 p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-800/50">
+                  <div className="mt-8 flex flex-col gap-3 rounded-xl border border-neutral-100 bg-neutral-50 p-4 shadow-sm">
                     <div className="flex items-start gap-3">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-600">
                         PS
                       </div>
-                      <div className="rounded-2xl rounded-tl-none bg-white p-3 text-sm text-neutral-600 shadow-sm dark:bg-neutral-800 dark:text-neutral-300">
-                        <p className="font-semibold text-neutral-900 dark:text-neutral-200">
-                          Priya Sharma
-                        </p>
+                      <div className="rounded-2xl rounded-tl-none bg-white p-3 text-sm text-neutral-600 shadow-sm">
+                        <p className="font-semibold text-neutral-900">Priya Sharma</p>
                         Has anyone found manuscripts related to the 12th century temple
                         architecture?
                       </div>
@@ -159,10 +157,8 @@ export default function LandingPage() {
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-100 text-xs font-bold text-orange-600">
                         RK
                       </div>
-                      <div className="rounded-2xl rounded-tr-none bg-orange-50 p-3 text-sm text-neutral-800 dark:bg-orange-900/20 dark:text-neutral-300">
-                        <p className="font-semibold text-orange-800 dark:text-orange-400">
-                          Rahul K.
-                        </p>
+                      <div className="rounded-2xl rounded-tr-none bg-orange-50 p-3 text-sm text-neutral-800">
+                        <p className="font-semibold text-orange-800">Rahul K.</p>
                         Yes! I just uploaded a translated version in the Resources section. Check it
                         out!
                       </div>
@@ -174,15 +170,13 @@ export default function LandingPage() {
               {/* Feature 2: Compact Card */}
               <motion.div
                 variants={fadeInUp}
-                className="group relative overflow-hidden rounded-3xl border border-neutral-200 bg-white p-8 shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
+                className="group relative overflow-hidden rounded-3xl border border-neutral-200 bg-white p-8 shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl"
               >
-                <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-900/30">
+                <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
                   <Calendar size={24} />
                 </div>
-                <h3 className="mb-2 text-xl font-bold text-neutral-900 dark:text-white">
-                  Cultural Events
-                </h3>
-                <p className="text-neutral-600 dark:text-neutral-400">
+                <h3 className="mb-2 text-xl font-bold text-neutral-900">Cultural Events</h3>
+                <p className="text-neutral-600">
                   Discover festivals and spiritual gatherings near you.
                 </p>
                 <div className="absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-blue-500/10 blur-2xl transition-all group-hover:bg-blue-500/20" />
@@ -191,17 +185,13 @@ export default function LandingPage() {
               {/* Feature 3: Compact Card */}
               <motion.div
                 variants={fadeInUp}
-                className="group relative overflow-hidden rounded-3xl border border-neutral-200 bg-white p-8 shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
+                className="group relative overflow-hidden rounded-3xl border border-neutral-200 bg-white p-8 shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl"
               >
-                <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-green-100 text-green-600 dark:bg-green-900/30">
+                <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-green-100 text-green-600">
                   <BookOpen size={24} />
                 </div>
-                <h3 className="mb-2 text-xl font-bold text-neutral-900 dark:text-white">
-                  Knowledge Base
-                </h3>
-                <p className="text-neutral-600 dark:text-neutral-400">
-                  Access digital archives of ancient manuscripts.
-                </p>
+                <h3 className="mb-2 text-xl font-bold text-neutral-900">Knowledge Base</h3>
+                <p className="text-neutral-600">Access digital archives of ancient manuscripts.</p>
                 <div className="absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-green-500/10 blur-2xl transition-all group-hover:bg-green-500/20" />
               </motion.div>
             </motion.div>
@@ -209,13 +199,13 @@ export default function LandingPage() {
         </section>
 
         {/* MODERN STAKEHOLDERS SECTION */}
-        <section id="stakeholder-section" className="bg-orange-50 py-24 dark:bg-neutral-900/50">
+        <section id="stakeholder-section" className="bg-orange-50 py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-20 text-center">
-              <span className="mb-4 inline-block rounded-full bg-orange-100 px-4 py-1.5 text-sm font-semibold text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
+              <span className="mb-4 inline-block rounded-full bg-orange-100 px-4 py-1.5 text-sm font-semibold text-orange-700">
                 Our Ecosystem
               </span>
-              <h2 className="text-4xl font-extrabold tracking-tight text-neutral-900 dark:text-white md:text-5xl">
+              <h2 className="text-4xl font-extrabold tracking-tight text-neutral-900 md:text-5xl">
                 Who Makes This Possible?
               </h2>
             </div>
@@ -257,19 +247,15 @@ export default function LandingPage() {
                   transition={{ duration: 0.5, delay: idx * 0.1 }}
                   viewport={{ once: true }}
                   key={idx}
-                  className="group relative flex flex-col items-center overflow-hidden rounded-2xl bg-white/50 p-6 text-center backdrop-blur-sm transition-all hover:bg-white hover:shadow-lg dark:bg-neutral-800/50 dark:hover:bg-neutral-800"
+                  className="group relative flex flex-col items-center overflow-hidden rounded-2xl bg-white/50 p-6 text-center backdrop-blur-sm transition-all hover:bg-white hover:shadow-lg"
                 >
                   <div
                     className={`mb-4 flex h-20 w-20 items-center justify-center rounded-full ${item.bg} ${item.text} transition-transform group-hover:scale-110`}
                   >
                     <item.icon size={36} strokeWidth={1.5} />
                   </div>
-                  <h3 className="mb-1 text-lg font-bold text-neutral-900 dark:text-white">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm font-medium text-neutral-500 dark:text-neutral-400">
-                    {item.desc}
-                  </p>
+                  <h3 className="mb-1 text-lg font-bold text-neutral-900">{item.title}</h3>
+                  <p className="text-sm font-medium text-neutral-500">{item.desc}</p>
                 </motion.div>
               ))}
             </div>
@@ -277,13 +263,13 @@ export default function LandingPage() {
         </section>
 
         {/* HOW IT WORKS SECTION (Replacement) */}
-        <section className="bg-neutral-50 py-24 dark:bg-neutral-900/50">
+        <section className="bg-neutral-50 py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-16 text-center">
               <span className="text-sm font-semibold uppercase tracking-wider text-orange-600">
                 Your Journey
               </span>
-              <h2 className="mt-2 text-3xl font-bold text-neutral-900 dark:text-white md:text-4xl">
+              <h2 className="mt-2 text-3xl font-bold text-neutral-900 md:text-4xl">
                 How to Contribute?
               </h2>
             </div>
@@ -322,16 +308,12 @@ export default function LandingPage() {
                   >
                     <span className="text-2xl font-bold">{item.step}</span>
                   </div>
-                  <h3 className="mb-3 text-xl font-bold text-neutral-900 dark:text-white">
-                    {item.title}
-                  </h3>
-                  <p className="max-w-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                    {item.desc}
-                  </p>
+                  <h3 className="mb-3 text-xl font-bold text-neutral-900">{item.title}</h3>
+                  <p className="max-w-xs leading-relaxed text-neutral-600">{item.desc}</p>
 
                   {/* Connector Line (visible on desktop) */}
                   {idx !== 2 && (
-                    <div className="absolute left-2/3 top-10 hidden h-0.5 w-full bg-gradient-to-r from-neutral-200 to-transparent dark:from-neutral-700 md:block" />
+                    <div className="absolute left-2/3 top-10 hidden h-0.5 w-full bg-gradient-to-r from-neutral-200 to-transparent md:block" />
                   )}
                 </motion.div>
               ))}

@@ -56,7 +56,7 @@ export interface Post {
   content: string;
   tags?: string[];
   userId: UserInfo;
-  communitySlug?: CommunityInfo | null;
+  communityId?: CommunityInfo | null;
   pageSlug?: string | null;
   attachments: Attachment[];
 
@@ -74,6 +74,8 @@ export interface Post {
   linkedNotifications?: string[];
   isLiked?: boolean;
   isBookmarked?: boolean;
+  deletionType?: "USER" | "ADMIN" | "COMMUNITY_ADMIN";
+  deletedBy?: string;
   // Add any other fields dynamically returned by your backend if needed
 }
 

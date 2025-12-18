@@ -66,7 +66,8 @@ export const useAdminAxios = () => {
       if (error.response?.status === 401) {
         // Optional: Redirect to admin login if token expired
         if (typeof window !== "undefined") {
-          // window.location.href = "/admin/login";
+          localStorage.removeItem("admin_token");
+          window.location.href = "/admin/login";
         }
       }
       return Promise.reject(error);
