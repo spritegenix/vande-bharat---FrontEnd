@@ -57,6 +57,8 @@ export const useUpdateReportStatusMutation = () => {
     onSuccess: (data, variables) => {
       toast.success(`Report ${variables.status.toLowerCase()}`);
       queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] }); // Added for future if dashboard converts to RQ
     },
     onError: (error: any) => {
       toast.error(error.message || "Failed to update report");

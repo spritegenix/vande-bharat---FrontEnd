@@ -98,7 +98,7 @@ export default function AdminDashboard() {
         {cards.map((card) => (
           <div
             key={card.name}
-            className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-900/5 transition-all hover:shadow-md"
+            className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-900/5 transition-all hover:shadow-md dark:bg-gray-800"
           >
             <div className="p-5">
               <div className="flex items-center">
@@ -109,7 +109,9 @@ export default function AdminDashboard() {
                   <dl>
                     <dt className="truncate text-sm font-medium text-gray-500">{card.name}</dt>
                     <dd>
-                      <div className="text-lg font-semibold text-gray-900">{card.value}</div>
+                      <div className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                        {card.value}
+                      </div>
                     </dd>
                   </dl>
                 </div>
@@ -122,8 +124,8 @@ export default function AdminDashboard() {
       {/* Charts Section */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* User Growth Chart */}
-        <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5">
-          <h3 className="mb-4 text-base font-semibold leading-6 text-gray-900">
+        <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 dark:bg-gray-800">
+          <h3 className="mb-4 text-base font-semibold leading-6 text-gray-900 dark:text-gray-100">
             User Growth (7 Days)
           </h3>
           <div className="h-64 w-full">
@@ -155,8 +157,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Post Distribution Pie Chart */}
-        <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5">
-          <h3 className="mb-4 text-base font-semibold leading-6 text-gray-900">
+        <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 dark:bg-gray-800">
+          <h3 className="mb-4 text-base font-semibold leading-6 text-gray-900 dark:text-gray-100">
             Post Distribution
           </h3>
           <div className="h-64 w-full">
@@ -186,8 +188,8 @@ export default function AdminDashboard() {
       </div>
 
       {/* Community Growth Bar Chart */}
-      <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5">
-        <h3 className="mb-4 text-base font-semibold leading-6 text-gray-900">
+      <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-900/5 dark:bg-gray-800">
+        <h3 className="mb-4 text-base font-semibold leading-6 text-gray-900 dark:text-gray-100">
           Community Creation (7 Days)
         </h3>
         <div className="h-64 w-full">

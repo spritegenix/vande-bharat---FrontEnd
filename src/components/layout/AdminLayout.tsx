@@ -13,6 +13,7 @@ import {
 import { AdminThemeToggle } from "../admin/AdminThemeToggle";
 import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
+import { motion } from "framer-motion";
 
 const navigation = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -20,6 +21,7 @@ const navigation = [
   { name: "Users", href: "/admin/users", icon: Users },
   { name: "Communities", href: "/admin/communities", icon: UsersRound },
   { name: "Marketplace Reports", href: "/admin/reports/marketplace", icon: ShieldAlert },
+  { name: "Marketplace Category", href: "/admin/marketplace-category", icon: LayoutDashboard },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -60,16 +62,23 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex items-center rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
+                className={`relative flex items-center rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-500"
+                    ? "text-orange-600 dark:text-orange-500"
                     : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-50"
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="admin-sidebar-bubble"
+                    className="absolute inset-0 z-0 rounded-lg bg-orange-50 dark:bg-orange-500/10"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
                 <item.icon
-                  className={`mr-3 h-5 w-5 ${isActive ? "text-orange-500" : "text-gray-400"}`}
+                  className={`relative z-10 mr-3 h-5 w-5 ${isActive ? "text-orange-500" : "text-gray-400"}`}
                 />
-                {item.name}
+                <span className="relative z-10">{item.name}</span>
               </Link>
             );
           })}

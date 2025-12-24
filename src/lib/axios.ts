@@ -3,8 +3,11 @@ import axios from "axios";
 import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 
+import { useRouter } from "next/navigation";
+
 export const useAuthAxios = () => {
   const { getToken } = useAuth();
+  const router = useRouter();
 
   const instance = axios.create({
     baseURL: process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, ""),
@@ -30,6 +33,9 @@ export const useAuthAxios = () => {
     (error) => {
       if (error.response && error.response.status === 429) {
         toast.error("Too many requests. Please try again later.");
+      }
+      if (error.response && error.response.status === 403 && error.response.data?.isBlocked) {
+        router.push("/blocked");
       }
       return Promise.reject(error);
     },

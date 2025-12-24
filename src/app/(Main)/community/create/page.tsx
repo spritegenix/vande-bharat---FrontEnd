@@ -33,7 +33,7 @@ import { useCreateCommunity } from "@/queries/community/community.mutation";
 /* -------------------------------------------------------------------------- */
 /*                                    Zod                                    */
 /* -------------------------------------------------------------------------- */
-const MAX_IMAGE_SIZE = 500 * 1024; // 500KB
+const MAX_IMAGE_SIZE = 1024 * 1024; // 500KB
 const communityFormSchema = z.object({
   name: z.string().min(1, "Community Name is required"),
   category: z.string().min(1, "Category is required"),
@@ -43,7 +43,7 @@ const communityFormSchema = z.object({
   banner: z
     .any()
     .refine((file) => !file || (file instanceof File && file.size <= MAX_IMAGE_SIZE), {
-      message: "Image must be under 500KB",
+      message: "Image must be under 1MB",
     })
     .optional(),
   tags: z.array(z.string().min(1, "Tag cannot be empty")),

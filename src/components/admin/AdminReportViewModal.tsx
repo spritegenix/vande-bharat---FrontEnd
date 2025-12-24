@@ -13,6 +13,8 @@ import {
   useDeleteMarketplaceItemMutation,
   useRestoreMarketplaceItemMutation,
 } from "@/queries/admin/admin.mutation";
+import TimePicker from "../elements/TimePicker";
+import { formatPublishedDate } from "@/utils/dateSorter";
 
 interface AdminReportViewModalProps {
   isOpen: boolean;
@@ -140,18 +142,18 @@ export default function AdminReportViewModal({
               </Avatar>
               <div>
                 <p className="font-semibold">{post.userId?.name}</p>
-                <p className="text-xs text-gray-500">
-                  {new Date(post.createdAt).toLocaleDateString()}
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {formatPublishedDate(post.createdAt)}
                 </p>
               </div>
             </div>
-            <p className="whitespace-pre-wrap text-sm">{post.content}</p>
+            <p className="whitespace-pre-wrap text-sm dark:text-gray-300">{post.content}</p>
             {post.attachments?.length > 0 && (
               <div className="grid grid-cols-2 gap-2">
                 {post.attachments.map((att: any, idx: number) => (
                   <div
                     key={idx}
-                    className="relative aspect-video w-full overflow-hidden rounded border"
+                    className="relative aspect-video w-full overflow-hidden rounded border dark:border-gray-700"
                   >
                     {att.type === "IMAGE" ? (
                       <img src={att.url} alt="Att" className="h-full w-full object-contain" />
@@ -170,7 +172,7 @@ export default function AdminReportViewModal({
         return (
           <div className="flex flex-col items-center space-y-4">
             {user.isBlocked && (
-              <div className="rounded bg-red-100 p-2 text-center font-bold text-red-700">
+              <div className="rounded bg-red-100 p-2 text-center font-bold text-red-700 dark:bg-red-900/30 dark:text-red-400">
                 User Banned
               </div>
             )}
@@ -184,9 +186,9 @@ export default function AdminReportViewModal({
               <p>{user.email}</p>
             </div>
             {user.bio && (
-              <div className="bg-gray-50 p-3 text-sm">
+              <div className="rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900">
                 <p className="font-semibold">Bio:</p>
-                <p>{user.bio}</p>
+                <p className="dark:text-gray-300">{user.bio}</p>
               </div>
             )}
           </div>
@@ -207,10 +209,14 @@ export default function AdminReportViewModal({
               </Avatar>
               <div>
                 <h3 className="text-lg">{comm.name}</h3>
-                <p className="text-sm text-gray-500">{comm.members?.length} members</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {comm.members?.length} members
+                </p>
               </div>
             </div>
-            <p className="bg-gray-50 p-3 text-sm">{comm.description}</p>
+            <p className="rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900 dark:text-gray-300">
+              {comm.description}
+            </p>
           </div>
         );
       case "Marketplace":
@@ -226,7 +232,9 @@ export default function AdminReportViewModal({
                 {item.currency} {item.price}
               </p>
             </div>
-            <p className="bg-gray-50 p-3 text-sm">{item.description}</p>
+            <p className="rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900 dark:text-gray-300">
+              {item.description}
+            </p>
           </div>
         );
       case "Comment":
@@ -240,12 +248,14 @@ export default function AdminReportViewModal({
               </Avatar>
               <div>
                 <p className="font-semibold">{comment.userId?.name}</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {new Date(comment.createdAt).toLocaleDateString()}
                 </p>
               </div>
             </div>
-            <p className="bg-gray-50 p-3 text-sm">{comment.content}</p>
+            <p className="rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900 dark:text-gray-300">
+              {comment.content}
+            </p>
           </div>
         );
       default:
@@ -261,18 +271,20 @@ export default function AdminReportViewModal({
         </DialogHeader>
 
         {/* Report Stats */}
-        <div className="mb-4 rounded-md bg-orange-50 p-3">
-          <div className="flex items-center gap-2 text-sm font-medium text-orange-800">
-            <span className="rounded-full bg-orange-200 px-2 py-0.5 text-xs text-orange-900">
+        <div className="mb-4 rounded-md bg-orange-50 p-3 dark:bg-orange-900/20">
+          <div className="flex items-center gap-2 text-sm font-medium text-orange-800 dark:text-orange-300">
+            <span className="rounded-full bg-orange-200 px-2 py-0.5 text-xs text-orange-900 dark:bg-orange-800 dark:text-orange-100">
               {reportCount || 1} Reports
             </span>
             <span>Reasons: {reasons?.join(", ") || report.reason}</span>
           </div>
-          <div className="mt-1 text-xs text-orange-700">
+          <div className="mt-1 text-xs text-orange-700 dark:text-orange-400">
             Reporters: {reporters?.map((r: any) => r.name).join(", ") || report.reporter?.name}
           </div>
           {description && (
-            <div className="mt-2 text-sm italic text-gray-600">"Sample: {description}"</div>
+            <div className="mt-2 text-sm italic text-gray-600 dark:text-gray-400">
+              "Sample: {description}"
+            </div>
           )}
         </div>
 
@@ -280,7 +292,7 @@ export default function AdminReportViewModal({
           {targetId ? renderContent() : <p className="text-red-500">Content not found.</p>}
         </div>
 
-        <div className="-mx-6 -mb-6 mt-4 flex justify-end gap-2 bg-gray-50 p-4">
+        <div className="-mx-6 -mb-6 mt-4 flex justify-end gap-2 bg-gray-50 p-4 dark:bg-gray-900/50">
           {authorId && targetType !== "User" && (
             <Button
               variant={isAuthorBlocked ? "outline" : "destructive"}

@@ -79,14 +79,17 @@ export default function ReportsPage() {
               <CardContent className="p-0">
                 <ul role="list" className="divide-y divide-gray-200">
                   {reports.map((report: any) => (
-                    <li key={report._id} className="px-6 py-5 hover:bg-gray-50">
+                    <li
+                      key={report._id}
+                      className="px-6 py-5 hover:bg-gray-50 dark:hover:bg-gray-800"
+                    >
                       <div className="flex items-center justify-between space-x-4">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             <span className="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800">
                               {report.reportCount} Reports
                             </span>
-                            <p className="truncate text-sm font-medium text-gray-900">
+                            <p className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
                               {report.targetType} reported for{" "}
                               <span className="text-orange-600">
                                 {Array.isArray(report.reasons)

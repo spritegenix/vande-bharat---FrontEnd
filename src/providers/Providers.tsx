@@ -8,8 +8,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ReactQueryProvider>
       <WebThemeProvider>
-        <BlockedUserCheck />
-        {children}
+        <BlockedUserCheck>{children}</BlockedUserCheck>
       </WebThemeProvider>
     </ReactQueryProvider>
   );
