@@ -32,8 +32,8 @@ export default function LayoutClient2({ children }: any) {
 
       <Wrapper as="main" isTop className="mx-auto grid grid-cols-12">
         {/* Desktop View */}
-        <nav className="col-span-2 hidden h-full border-r lg:block">
-          <div className="fixed bottom-0 top-0 overflow-y-auto pt-10 lg:w-60">
+        <nav className="sticky top-14 col-span-2 hidden h-[calc(100vh-4rem)] border-r lg:block">
+          <div className="h-full w-full overflow-y-auto">
             <MenuBarMarketplace className="pt-7" />
           </div>
         </nav>

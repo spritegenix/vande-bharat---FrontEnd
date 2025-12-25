@@ -101,7 +101,7 @@ export default function CreateComment({
         disabled={isPending}
         rows={1}
       />
-      <Button size="sm" className="text-black" onClick={handleSave} disabled={isPending}>
+      <Button size="sm" className="text-white" onClick={handleSave} disabled={isPending}>
         <SendHorizonal />
       </Button>
     </div>

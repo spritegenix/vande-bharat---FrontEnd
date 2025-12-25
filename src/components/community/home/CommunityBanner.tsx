@@ -1,5 +1,6 @@
 "use client";
 import ShareMenu from "@/components/posts/ShareMenu";
+import ReportModal from "@/components/reports/ReportModal";
 import CoverImage from "@/components/profile/main/CoverImage";
 import {
   DropdownMenu,
@@ -17,9 +18,9 @@ import {
 } from "@/queries/community/community.mutation";
 import { useUserStore } from "@/stores/userStore";
 import { aboutContentType } from "@/types/community";
-import { Calendar, Eye, User } from "lucide-react";
+import { Calendar, Eye, User, Flag } from "lucide-react";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useState } from "react";
 function dates(date: string) {
   let createdAtDate = new Date(date);
   const formatted = createdAtDate.toLocaleString("default", { month: "long", year: "numeric" });
@@ -28,6 +29,7 @@ function dates(date: string) {
 
 export default function CommunityBanner({ aboutContent }: { aboutContent: aboutContentType }) {
   const router = useRouter();
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
   const { mutate: joinCommunity } = useJoinCommunity(aboutContent?.slug as string);
   const {
@@ -135,6 +137,10 @@ export default function CommunityBanner({ aboutContent }: { aboutContent: aboutC
                   ⋯
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setIsReportModalOpen(true)}>
+                    <Flag className="mr-2 h-4 w-4" />
+                    Report Community
+                  </DropdownMenuItem>
                   {user?._id !== aboutContent?.owner?._id && (
                     <DropdownMenuItem onClick={handleLeave}>Leave</DropdownMenuItem>
                   )}
@@ -146,9 +152,28 @@ export default function CommunityBanner({ aboutContent }: { aboutContent: aboutC
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
+            {!aboutContent?.isMember && (
+              <DropdownMenu>
+                <DropdownMenuTrigger className="w-full rounded-lg border border-neutral-300 px-3 py-1 hover:bg-neutral-50 dark:border-neutral-600 dark:bg-transparent dark:text-white dark:hover:bg-neutral-800 sm:w-auto">
+                  ⋯
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setIsReportModalOpen(true)}>
+                    <Flag className="mr-2 h-4 w-4" />
+                    Report Community
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
         </div>
       </div>
+      <ReportModal
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        targetType="Community"
+        targetId={aboutContent?._id || ""}
+      />
     </div>
   );
 }

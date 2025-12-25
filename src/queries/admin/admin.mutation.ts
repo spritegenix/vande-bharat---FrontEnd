@@ -9,6 +9,8 @@ import {
   updateReportStatus,
   deleteMarketplaceItem,
   restoreMarketplaceItem,
+  deleteComment,
+  restoreComment,
 } from "./admin.api";
 import { toast } from "sonner";
 
@@ -145,6 +147,41 @@ export const useRestoreMarketplaceItemMutation = (onSuccessCallback?: () => void
     onSuccess: () => {
       toast.success("Item restored");
       queryClient.invalidateQueries({ queryKey: ["admin-deleted-marketplace"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+      onSuccessCallback?.();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Restore failed");
+    },
+  });
+};
+
+export const useDeleteCommentMutation = (onSuccessCallback?: () => void) => {
+  const axios = useAdminAxios();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (commentId: string) => deleteComment(axios, commentId),
+    onSuccess: () => {
+      toast.success("Comment deleted");
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+      onSuccessCallback?.();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Delete failed");
+    },
+  });
+};
+
+export const useRestoreCommentMutation = (onSuccessCallback?: () => void) => {
+  const axios = useAdminAxios();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (commentId: string) => restoreComment(axios, commentId),
+    onSuccess: () => {
+      toast.success("Comment restored");
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
       onSuccessCallback?.();
     },
     onError: (error: any) => {

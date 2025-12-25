@@ -180,7 +180,7 @@ const FeedsSection: React.FC<FeedsSectionProps> = ({
                 </div>
               </div>
 
-              <PostCommentSection postId={post._id} />
+              <PostCommentSection postId={post._id} postAuthorId={post.userId._id} />
             </Box>
           )}
         </React.Fragment>

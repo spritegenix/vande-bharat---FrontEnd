@@ -12,6 +12,8 @@ import {
   useToggleUserBlockMutation,
   useDeleteMarketplaceItemMutation,
   useRestoreMarketplaceItemMutation,
+  useDeleteCommentMutation,
+  useRestoreCommentMutation,
 } from "@/queries/admin/admin.mutation";
 import TimePicker from "../elements/TimePicker";
 import { formatPublishedDate } from "@/utils/dateSorter";
@@ -37,12 +39,16 @@ export default function AdminReportViewModal({
   const { mutate: toggleUserBlock } = useToggleUserBlockMutation(onClose); // assuming this hook can accept callbacks, or I need to modify the hook file.
   const { mutate: deleteMarketplaceItem } = useDeleteMarketplaceItemMutation(onClose);
   const { mutate: restoreMarketplaceItem } = useRestoreMarketplaceItemMutation(onClose);
+  const { mutate: deleteComment } = useDeleteCommentMutation(onClose);
+  const { mutate: restoreComment } = useRestoreCommentMutation(onClose);
 
   const getAuthorId = () => {
     if (!targetId) return null;
     if (targetType === "Post") return targetId.userId?._id;
     if (targetType === "Community") return targetId.owner?._id;
-    if (targetType === "Marketplace") return targetId.seller?._id;
+    if (targetType === "Marketplace" || targetType === "MarketplaceItem")
+      return targetId.seller?._id;
+    if (targetType === "Comment") return targetId.user?._id;
     if (targetType === "User") return targetId._id;
     return null;
   };
@@ -51,7 +57,9 @@ export default function AdminReportViewModal({
     if (!targetId) return "Unknown";
     if (targetType === "Post") return targetId.userId?.name;
     if (targetType === "Community") return targetId.owner?.name;
-    if (targetType === "Marketplace") return targetId.seller?.name;
+    if (targetType === "Marketplace" || targetType === "MarketplaceItem")
+      return targetId.seller?.name;
+    if (targetType === "Comment") return targetId.user?.name;
     if (targetType === "User") return targetId.name;
     return "Unknown";
   };
@@ -60,7 +68,9 @@ export default function AdminReportViewModal({
     if (!targetId) return false;
     if (targetType === "Post") return targetId.userId?.isBlocked;
     if (targetType === "Community") return targetId.owner?.isBlocked;
-    if (targetType === "Marketplace") return targetId.seller?.isBlocked;
+    if (targetType === "Marketplace" || targetType === "MarketplaceItem")
+      return targetId.seller?.isBlocked;
+    if (targetType === "Comment") return targetId.user?.isBlocked;
     if (targetType === "User") return targetId.isBlocked;
     return false;
   };
@@ -87,10 +97,14 @@ export default function AdminReportViewModal({
       shouldRestore(targetId)
         ? restoreCommunity(targetId._id, options)
         : deleteCommunity(targetId._id, options);
-    } else if (targetType === "Marketplace") {
+    } else if (targetType === "Marketplace" || targetType === "MarketplaceItem") {
       shouldRestore(targetId)
         ? restoreMarketplaceItem(targetId._id, options)
         : deleteMarketplaceItem(targetId._id, options);
+    } else if (targetType === "Comment") {
+      shouldRestore(targetId)
+        ? restoreComment(targetId._id, options)
+        : deleteComment(targetId._id, options);
     } else if (targetType === "User") {
       toggleUserBlock(targetId._id, options);
     }
@@ -106,13 +120,21 @@ export default function AdminReportViewModal({
   const getActionButtonText = () => {
     if (!targetId) return "Action Unavailable";
     if (targetType === "User") return targetId.isBlocked ? "Unban User" : "Ban User";
-    if (targetType === "Post" || targetType === "Community" || targetType === "Marketplace") {
+    if (
+      targetType === "Post" ||
+      targetType === "Community" ||
+      targetType === "Marketplace" ||
+      targetType === "MarketplaceItem" ||
+      targetType === "Comment"
+    ) {
       // If deleted by ADMIN, allow Restore. Otherwise (Active, User deleted, or legacy), allow Delete.
       if (
         targetId.isDeleted &&
         (targetId.deletionType === "ADMIN" || targetId.deletionType === "COMMUNITY_ADMIN")
       )
-        return "Restore";
+        return targetType === "Marketplace" || targetType === "MarketplaceItem"
+          ? "Undo"
+          : "Restore";
       return "Delete";
     }
     return "Take Action";
@@ -220,11 +242,18 @@ export default function AdminReportViewModal({
           </div>
         );
       case "Marketplace":
+      case "MarketplaceItem":
         const item = targetId;
         return (
           <div className="space-y-4">
             {item.attachments?.[0] && (
-              <img src={item.attachments[0].url} className="w-full rounded" alt={item.title} />
+              <div className="h-64 w-full overflow-hidden rounded bg-gray-100 dark:bg-gray-800">
+                <img
+                  src={item.attachments[0].url}
+                  className="h-full w-full object-contain"
+                  alt={item.title}
+                />
+              </div>
             )}
             <div>
               <h3 className="font-bold">{item.title}</h3>
@@ -239,25 +268,111 @@ export default function AdminReportViewModal({
         );
       case "Comment":
         const comment = targetId;
+        const isReply = !!comment.parentCommentId;
+
         return (
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Avatar className="h-10 w-10">
-                <AvatarImage src={comment.userId?.avatar} />
-                <AvatarFallback>{comment.userId?.name?.[0]}</AvatarFallback>
-              </Avatar>
-              <div>
-                <p className="font-semibold">{comment.userId?.name}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  {new Date(comment.createdAt).toLocaleDateString()}
-                </p>
+          <div className="space-y-6">
+            {/* 1. Context: Parent Post Preview */}
+            {comment.postId && (
+              <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-950">
+                <div className="mb-2 flex items-center gap-2 text-xs font-medium text-gray-500">
+                  <span className="uppercase tracking-wider">Replying to Post</span>
+                  <span>•</span>
+                  <span>{formatPublishedDate(comment.postId.createdAt)}</span>
+                </div>
+
+                <div className="flex gap-3">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={comment.postId.userId?.avatar} />
+                    <AvatarFallback>{comment.postId.userId?.name?.[0]}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-gray-900 dark:text-gray-100">
+                      {comment.postId.userId?.name}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-gray-300">
+                      {comment.postId.content}
+                    </p>
+                    {comment.postId.attachments?.length > 0 && (
+                      <div className="mt-2 flex items-center gap-2 rounded-md bg-gray-100 px-2 py-1 text-xs text-gray-600 dark:bg-gray-900 dark:text-gray-400">
+                        <span>📎 {comment.postId.attachments.length} Attachment(s)</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 2. Visual Thread Area */}
+            <div className="relative pl-2">
+              {/* If Reply: Show Parent Comment */}
+              {isReply && (
+                <div className="relative mb-6">
+                  {/* Vertical Thread Line connecting Parent to Child */}
+                  <div className="absolute left-5 top-10 h-full w-0.5 bg-gray-200 dark:bg-gray-800" />
+
+                  <div className="flex gap-3">
+                    <Avatar className="h-10 w-10 border-2 border-transparent">
+                      <AvatarImage src={comment.parentCommentId.user?.avatar} />
+                      <AvatarFallback>
+                        {comment.parentCommentId.user?.name?.[0] || "?"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <div className="rounded-2xl bg-gray-50 px-4 py-3 dark:bg-gray-900">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-gray-900 dark:text-gray-100">
+                            {comment.parentCommentId.user?.name || "Unknown User"}
+                          </span>
+                          <span className="text-xs text-gray-400">Parent Comment</span>
+                        </div>
+                        <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                          {comment.parentCommentId.content}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* The Reported Comment */}
+              <div className={`relative ${isReply ? "pl-12" : ""}`}>
+                {/* Curve Line for Reply */}
+                {isReply && (
+                  <div className="absolute left-5 top-[-24px] h-12 w-8 rounded-bl-xl border-b-2 border-l-2 border-gray-200 dark:border-gray-800" />
+                )}
+
+                <div className="flex gap-3">
+                  <Avatar className="h-10 w-10 ring-2 ring-red-500 ring-offset-2 ring-offset-white dark:ring-offset-gray-950">
+                    <AvatarImage src={comment.user?.avatar} />
+                    <AvatarFallback>{comment.user?.name?.[0]}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <div className="rounded-2xl border-2 border-red-100 bg-red-50/50 px-4 py-3 dark:border-red-900/30 dark:bg-red-900/10">
+                      <div className="mb-1 flex items-center justify-between">
+                        <div>
+                          <span className="mr-2 font-bold text-red-700 dark:text-red-400">
+                            {comment.user?.name}
+                          </span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                            {formatPublishedDate(comment.createdAt)}
+                          </span>
+                        </div>
+                        <span className="rounded bg-red-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-600 dark:bg-red-900/40 dark:text-red-300">
+                          Reported
+                        </span>
+                      </div>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {comment.content}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-            <p className="rounded-md bg-gray-50 p-3 text-sm dark:bg-gray-900 dark:text-gray-300">
-              {comment.content}
-            </p>
           </div>
         );
+
       default:
         return <p>Unknown Type</p>;
     }

@@ -88,3 +88,14 @@ export const fetchDeletedMarketplaceItems = async (
   const res = await axios.get("/admin/deleted/marketplace", { params: query });
   return res.data;
 };
+
+// Comments
+export const deleteComment = async (axios: AxiosInstance, commentId: string) => {
+  const res = await axios.delete(`/admin/comments/${commentId}`);
+  return res.data;
+};
+
+export const restoreComment = async (axios: AxiosInstance, commentId: string) => {
+  const res = await axios.patch(`/admin/comments/${commentId}/restore`);
+  return res.data;
+};

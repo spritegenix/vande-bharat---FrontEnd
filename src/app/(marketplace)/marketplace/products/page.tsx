@@ -5,10 +5,17 @@ import {
   useRemoveItemFromWishlist,
 } from "@/queries/wishlist/wishlist.mutation";
 import { NumberComma } from "@/utils/NumberComma";
-import { Heart, LayoutGrid, List, Star } from "lucide-react";
+import { Heart, LayoutGrid, List, MoreVertical, ShieldAlert, Star } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import ReportModal from "@/components/reports/ReportModal";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const MarketplaceItemSkeleton = () => (
   <div className="product-card duration-600 animate-none cursor-pointer overflow-hidden rounded-xl bg-white shadow-sm transition-all hover:shadow-lg">
@@ -37,6 +44,9 @@ export default function Page() {
 
   const marketplaceItems = data?.pages.flatMap((page) => page.items) || [];
   const lastItemRef = useRef(null);
+
+  const [reportItem, setReportItem] = useState<any | null>(null);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
   useEffect(() => {
     if (isLoading) return;
@@ -97,7 +107,7 @@ export default function Page() {
             <span className="cursor-pointer rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-600 hover:bg-primary hover:text-white">
               Best Sellers
             </span>
-          </div> */}
+            </div> */}
         </div>
         {marketplaceItems.length === 0 && !isLoading && (
           <div className="col-span-full flex h-64 items-center justify-center">
@@ -119,25 +129,55 @@ export default function Page() {
                       src={item.attachments[0]?.url}
                       alt={item.title}
                     />
-                    <button
-                      className="absolute right-3 top-3 rounded-full bg-white p-2 shadow-md"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (item.isInWishlist) {
-                          removeItemFromWishlist(item._id);
-                        } else {
-                          addItemToWishlist(item._id);
-                        }
-                      }}
-                    >
-                      <Heart
-                        className={`h-5 w-5 ${
-                          item.isInWishlist
-                            ? "fill-red-500 text-red-500"
-                            : "hover:fill-red-500 hover:text-red-500"
-                        }`}
-                      />
-                    </button>
+                    <div className="absolute right-3 top-3 flex items-center gap-2">
+                      <button
+                        className="rounded-full bg-white p-2 shadow-md transition-colors hover:bg-gray-100"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (item.isInWishlist) {
+                            removeItemFromWishlist(item._id);
+                          } else {
+                            addItemToWishlist(item._id);
+                          }
+                        }}
+                      >
+                        <Heart
+                          className={`h-5 w-5 ${
+                            item.isInWishlist
+                              ? "fill-red-500 text-red-500"
+                              : "hover:fill-red-500 hover:text-red-500"
+                          }`}
+                        />
+                      </button>
+
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            className="rounded-full bg-white p-2 shadow-md transition-colors hover:bg-gray-100 focus:outline-none"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }}
+                          >
+                            <MoreVertical className="h-5 w-5 text-gray-600" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                          <DropdownMenuItem
+                            className="cursor-pointer text-red-600 focus:text-red-600"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setReportItem(item);
+                              setIsReportModalOpen(true);
+                            }}
+                          >
+                            <ShieldAlert className="mr-2 h-4 w-4" />
+                            Report Product
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </div>
                   <div className="flex flex-col p-4">
                     <h3 className="mb-2 font-semibold text-gray-900">{item.title}</h3>
@@ -159,6 +199,18 @@ export default function Page() {
           </div>
         </div>
       </main>
+
+      {reportItem && (
+        <ReportModal
+          isOpen={isReportModalOpen}
+          onClose={() => {
+            setIsReportModalOpen(false);
+            setReportItem(null);
+          }}
+          targetType="Marketplace"
+          targetId={reportItem._id}
+        />
+      )}
     </div>
   );
 }

@@ -107,7 +107,7 @@ export default function SinglePostModal({ isOpen, onClose, postId }: Props) {
               </div>
 
               <div className="mb-4 mt-2 px-2">
-                <PostCommentSection postId={post._id} />
+                <PostCommentSection postId={post._id} postAuthorId={post.userId._id} />
               </div>
             </ScrollArea>
           </div>

@@ -9,6 +9,7 @@ import { fetchComments } from "@/queries/posts/posts.api";
 
 interface PostCommentSectionProps {
   postId: string;
+  postAuthorId: string;
 }
 interface UserInfo {
   _id: string;
@@ -24,7 +25,7 @@ interface Comment {
   replies: Comment[]; // Add replies array for nested comments
 }
 
-export const PostCommentSection = ({ postId }: PostCommentSectionProps) => {
+export const PostCommentSection = ({ postId, postAuthorId }: PostCommentSectionProps) => {
   const { open, commentId } = useCommentStore();
   const axios = useAuthAxios();
   const isOpen = open === postId;
@@ -53,7 +54,13 @@ export const PostCommentSection = ({ postId }: PostCommentSectionProps) => {
               {!isLoading &&
                 !isError &&
                 comments?.map((c: Comment) => (
-                  <CommentItem c={c} key={c._id} postId={postId} depth={0} />
+                  <CommentItem
+                    c={c}
+                    key={c._id}
+                    postId={postId}
+                    depth={0}
+                    postAuthorId={postAuthorId}
+                  />
                   // <div key={c._id} className="mb-4 flex items-start gap-3">
                   //   {/* Avatar */}
                   //   <Link href={`/${c.userId.slug}`}>

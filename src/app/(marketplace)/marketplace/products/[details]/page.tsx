@@ -8,11 +8,12 @@ import {
   useRemoveItemFromWishlist,
 } from "@/queries/wishlist/wishlist.mutation";
 import { useGetWishlist } from "@/queries/wishlist/wishlist.queries";
-import { Heart } from "lucide-react";
+import { Heart, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NumberComma } from "@/utils/NumberComma";
 import { formatPublishedDate } from "@/utils/dateSorter";
 import Link from "next/link";
+import ReportModal from "@/components/reports/ReportModal";
 
 function MarketplaceItemDetails({ marketplaceItem }: { marketplaceItem: any }) {
   const { data: wishlistData } = useGetWishlist();
@@ -25,6 +26,7 @@ function MarketplaceItemDetails({ marketplaceItem }: { marketplaceItem: any }) {
 
   const imageUrls = marketplaceItem.attachments.map((attachment: any) => attachment.url);
   const [selectedImageUrl, setSelectedImageUrl] = useState(imageUrls[0]);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
   return (
     <section id="product-detail" className="mb-12">
@@ -92,6 +94,16 @@ function MarketplaceItemDetails({ marketplaceItem }: { marketplaceItem: any }) {
                   {marketplaceItem?.marketplaceCategoryId?.name}
                 </span>
               </div>
+
+              <div className="mt-4 border-t border-gray-100 pt-4">
+                <button
+                  onClick={() => setIsReportModalOpen(true)}
+                  className="flex items-center text-sm font-medium text-red-500 hover:text-red-700"
+                >
+                  <ShieldAlert className="mr-2 h-4 w-4" />
+                  Report this item
+                </button>
+              </div>
             </div>
 
             <div className="mb-6">
@@ -114,6 +126,13 @@ function MarketplaceItemDetails({ marketplaceItem }: { marketplaceItem: any }) {
           </div>
         </div>
       </div>
+
+      <ReportModal
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        targetType="Marketplace"
+        targetId={marketplaceItem?._id}
+      />
     </section>
   );
 }

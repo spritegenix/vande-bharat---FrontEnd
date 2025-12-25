@@ -43,8 +43,8 @@ export default function LayoutClient({ children }: any) {
 
       <Wrapper as="main" isTop className="mx-auto mt-5 grid grid-cols-12">
         {/* Desktop View */}
-        <nav className="relative col-span-2 hidden h-full border-r lg:block">
-          <div className="absolute inset-0 w-full overflow-y-auto">
+        <nav className="sticky top-20 col-span-2 hidden h-[calc(100vh-4rem)] border-r lg:block">
+          <div className="h-full w-full overflow-y-auto">
             <MenuBar className="" />
           </div>
         </nav>
