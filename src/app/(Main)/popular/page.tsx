@@ -113,7 +113,7 @@ export default function page() {
                 </div>
               </div>
             </div>
-            <PostCommentSection postId={post._id} />
+            <PostCommentSection postId={post._id} postAuthorId={post.userId._id} />
           </div>
         </Box>
       ))}

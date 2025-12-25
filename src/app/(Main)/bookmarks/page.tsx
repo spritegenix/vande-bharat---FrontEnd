@@ -73,7 +73,7 @@ export default function BookmarksPage() {
                 </div>
               </div>
             </div>
-            <PostCommentSection postId={postId?._id} />
+            <PostCommentSection postId={postId?._id} postAuthorId={postId?.userId?._id} />
           </div>
         </Box>
       ))}
