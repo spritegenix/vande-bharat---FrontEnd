@@ -161,3 +161,16 @@ export const initiateDigilockerVerification = async (axios: AxiosInstance) => {
   const res = await axios.get("/verification/digilocker/init");
   return res.data; // { url: string }
 };
+
+export const createBusinessProfile = async (
+  axios: AxiosInstance,
+  data: { businessName: string; category: string; gstNumber?: string },
+) => {
+  const res = await axios.post("/users/business/create", data);
+  return res.data;
+};
+
+export const getMyPages = async (axios: AxiosInstance) => {
+  const res = await axios.get("/users/me/businesses");
+  return res.data;
+};

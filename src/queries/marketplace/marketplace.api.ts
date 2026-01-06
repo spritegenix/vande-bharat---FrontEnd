@@ -4,12 +4,14 @@ export const getMarketplaceItems = async (
   axios: AxiosInstance,
   pageParam: string | null,
   category: string | null,
+  pageId?: string,
 ) => {
   const response = await axios.get("/marketplace/products", {
     params: {
       cursor: pageParam,
       limit: 10,
       category,
+      pageId,
     },
   });
 
@@ -62,5 +64,17 @@ export const getMarketplaceCategories = async (
       limit,
     },
   });
+  return response.data;
+};
+
+export const recordMarketplaceInteraction = async (
+  axios: AxiosInstance,
+  slug: string,
+  type: "view" | "contact" | "whatsapp",
+) => {
+  // Use _skipAuth if public, but currently no _skipAuth config shown in file, assuming auth or public endpoint allows it.
+  // Backend route is: router.patch("/product/:itemslug/click", recordMarketplaceInteraction)
+  // Assuming configured in axios instance or doesn't matter.
+  const response = await axios.patch(`/marketplace/product/${slug}/click`, { type });
   return response.data;
 };

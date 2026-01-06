@@ -18,16 +18,73 @@ export interface UserInfo {
   state?: string;
   country?: string;
 }
+export interface PageInfo {
+  _id: string;
+  name: string;
+  slug: string;
+  avatar?: string;
+}
+
+export interface ActiveProfile {
+  type: "user" | "page";
+  id: string;
+  name: string;
+  avatar?: string;
+  slug: string;
+}
+
 interface UserState {
   user: UserInfo | null;
+  pages: PageInfo[];
+  activeProfile: ActiveProfile | null;
+
   setUser: (data: any) => void;
+  setPages: (pages: PageInfo[]) => void;
+  setActiveProfile: (profile: ActiveProfile) => void;
+  resetActiveProfile: () => void;
 }
 
 export const useUserStore = create<UserState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
-      setUser: (data) => set({ user: data }),
+      pages: [],
+      activeProfile: null,
+
+      setUser: (data) =>
+        set((state) => ({
+          user: data,
+          // If data (user) is provided, preserve existing activeProfile or default to user.
+          // If data is null (logout), clear activeProfile.
+          activeProfile: data
+            ? state.activeProfile || {
+                type: "user",
+                id: data._id,
+                name: data.name,
+                avatar: data.avatar,
+                slug: data.slug,
+              }
+            : null,
+        })),
+
+      setPages: (data) => set({ pages: data }),
+
+      setActiveProfile: (profile) => set({ activeProfile: profile }),
+
+      resetActiveProfile: () => {
+        const { user } = get();
+        if (user) {
+          set({
+            activeProfile: {
+              type: "user",
+              id: user._id,
+              name: user.name,
+              avatar: user.avatar,
+              slug: user.slug,
+            },
+          });
+        }
+      },
     }),
     {
       name: "user-storage",

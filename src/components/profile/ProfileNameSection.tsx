@@ -19,6 +19,9 @@ import { useSendRequest } from "@/queries/user/user.mutation";
 import { initiateDigilockerVerification } from "@/queries/user/user.api";
 import { ShieldCheck } from "lucide-react";
 
+import BecomeSellerModal from "./BecomeSellerModal";
+import { Store } from "lucide-react";
+
 export default function ProfileNameSection({
   profileImage,
   name,
@@ -39,6 +42,7 @@ export default function ProfileNameSection({
   );
   const params = useParams();
   const [openModal, setOpenModal] = useState(false);
+  const [openSellerModal, setOpenSellerModal] = useState(false); // New State
   const [croppedImage, setCroppedImage] = useState<string | null>(null);
   const { user } = useUserStore();
   const slug = params.slug as string;
@@ -164,18 +168,29 @@ export default function ProfileNameSection({
           </div>
         )}
 
-        {/* {canEdit && (
+        {canEdit && (
           <div className="flex gap-2 md:m-5 md:mr-9">
+            {/* New Become Seller Button */}
+            {user?.role !== "business" && (
+              <Button
+                className="border border-blue-200 bg-blue-100 px-4 py-2 text-blue-700 hover:bg-blue-200"
+                variant="ghost"
+                onClick={() => setOpenSellerModal(true)}
+              >
+                <Store className="mr-2 h-4 w-4" /> Become a Seller
+              </Button>
+            )}
+
             {user?.isAadhaarVerified ? (
               <Button
                 className="border border-green-200 bg-green-100 px-4 py-2 text-green-700 hover:bg-green-200"
                 variant="ghost"
               >
-                <ShieldCheck className="mr-2 hidden h-4 w-4" /> Verified
+                <ShieldCheck className="mr-2 h-4 w-4" /> Verified
               </Button>
             ) : (
               <Button
-                className="px-4 py-2 text-white"
+                className="hidden px-4 py-2 text-white"
                 onClick={async () => {
                   try {
                     const { url } = await initiateDigilockerVerification(axios);
@@ -189,8 +204,9 @@ export default function ProfileNameSection({
               </Button>
             )}
           </div>
-        )} */}
+        )}
       </div>
+      <BecomeSellerModal open={openSellerModal} onClose={() => setOpenSellerModal(false)} />
     </div>
   );
 }

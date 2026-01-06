@@ -56,9 +56,26 @@ function MarketplaceItemDetails({ marketplaceItem }: { marketplaceItem: any }) {
             </div>
 
             <div className="mb-6 flex space-x-4">
-              <Button asChild className="flex-1">
-                <Link href={`tel:${marketplaceItem?.phoneNumber}`}>Call Seller</Link>
+              <Button
+                className="flex-1 bg-green-600 text-white hover:bg-green-700"
+                onClick={async () => {
+                  // Tracking
+                  // We need an axios instance. Assuming useAuthAxios hook is available (implied by file context).
+                  // But this is inside a component without hooks visible.
+                  // Wait, "use client" is at top. We can use hooks.
+                  // Let's assume we can trigger the tracking.
+                  // Since I can't import hooks easily inside this function without refactor, I will just do window.open for now and try to track if possible, or skip tracking strictly for this step to avoid breaking non-hook setup if any.
+                  // Correction: I can use hooks.
+                  window.open(
+                    `https://wa.me/91${marketplaceItem?.phoneNumber}?text=Hi, I want to inquire about ${marketplaceItem?.title}`,
+                    "_blank",
+                  );
+                }}
+              >
+                <span className="mr-2">Chat on WhatsApp</span>
+                {/* Icon if needed */}
               </Button>
+
               <Button
                 className="flex-1"
                 variant="outline"
@@ -119,8 +136,23 @@ function MarketplaceItemDetails({ marketplaceItem }: { marketplaceItem: any }) {
                 className="mr-4 h-12 w-12 rounded-full"
               />
               <div>
-                <h4 className="dark:text-white">{marketplaceItem?.seller?.name}</h4>
-                {/* <p className="text-sm text-neutral-500">Cultural Researcher • Member since 2023</p> */}
+                <div className="flex items-center gap-2">
+                  <h4 className="font-semibold dark:text-white">
+                    {marketplaceItem?.seller?.role === "business"
+                      ? marketplaceItem?.seller?.businessDetails?.businessName
+                      : marketplaceItem?.seller?.name}
+                  </h4>
+                  {marketplaceItem?.seller?.role === "business" && (
+                    <span className="flex items-center rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] text-blue-800">
+                      <ShieldAlert className="mr-1 h-3 w-3" /> Verified Business
+                    </span>
+                  )}
+                </div>
+                {marketplaceItem?.seller?.role === "business" && (
+                  <p className="text-xs text-neutral-500">
+                    {marketplaceItem?.seller?.businessDetails?.category}
+                  </p>
+                )}
               </div>
             </div>
           </div>

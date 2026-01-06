@@ -7,7 +7,7 @@ import MenuBar from "./MenuBar";
 import Wrapper from "../elements/Wrappers";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "../ui/button";
-import { toast } from "sonner";
+
 import { useCurrentUser } from "@/queries/user/user.queries";
 import { useUserStore } from "@/stores/userStore";
 import { useClerk, useUser } from "@clerk/nextjs";

@@ -1,44 +1,163 @@
-"use client";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import ImageCropper from "./ImageCropper";
+import React, { useState, useCallback } from "react";
+import Cropper from "react-easy-crop";
+import { Area } from "react-easy-crop";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
-interface ImageCropperModalProps {
-  open: boolean;
-  imageSrc: string;
+interface ImageCropperProps {
+  imageSrc: string | null;
+  isOpen: boolean;
   onClose: () => void;
-  onCropped: (blob: Blob) => void;
+  onCropComplete: (croppedBlob: Blob) => void;
   aspect?: number;
-  outputSize?: { width: number; height: number };
 }
 
-const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
-  open,
+export const createImage = (url: string): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    const image = new Image();
+    image.addEventListener("load", () => resolve(image));
+    image.addEventListener("error", (error) => reject(error));
+    image.setAttribute("crossOrigin", "anonymous");
+    image.src = url;
+  });
+
+export function getRadianAngle(degreeValue: number) {
+  return (degreeValue * Math.PI) / 180;
+}
+
+export function rotateSize(width: number, height: number, rotation: number) {
+  const rotRad = getRadianAngle(rotation);
+  return {
+    width: Math.abs(Math.cos(rotRad) * width) + Math.abs(Math.sin(rotRad) * height),
+    height: Math.abs(Math.sin(rotRad) * width) + Math.abs(Math.cos(rotRad) * height),
+  };
+}
+
+export async function getCroppedImg(
+  imageSrc: string,
+  pixelCrop: Area,
+  rotation = 0,
+  flip = { horizontal: false, vertical: false },
+): Promise<Blob | null> {
+  const image = await createImage(imageSrc);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  if (!ctx) {
+    return null;
+  }
+
+  const rotRad = getRadianAngle(rotation);
+
+  // calculate bounding box of the rotated image
+  const { width: bBoxWidth, height: bBoxHeight } = rotateSize(image.width, image.height, rotation);
+
+  // set canvas size to match the bounding box
+  canvas.width = bBoxWidth;
+  canvas.height = bBoxHeight;
+
+  // translate canvas context to a central location to allow rotating and flipping around the center
+  ctx.translate(bBoxWidth / 2, bBoxHeight / 2);
+  ctx.rotate(rotRad);
+  ctx.scale(flip.horizontal ? -1 : 1, flip.vertical ? -1 : 1);
+  ctx.translate(-image.width / 2, -image.height / 2);
+
+  // draw rotated image
+  ctx.drawImage(image, 0, 0);
+
+  const data = ctx.getImageData(pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height);
+
+  // set canvas width to final desired crop size - this will clear existing context
+  canvas.width = pixelCrop.width;
+  canvas.height = pixelCrop.height;
+
+  // paste generated rotate image at the top left corner
+  ctx.putImageData(data, 0, 0);
+
+  // As a blob
+  return new Promise((resolve) => {
+    canvas.toBlob((file: Blob | null) => {
+      resolve(file);
+    }, "image/jpeg");
+  });
+}
+
+export default function ImageCropperModal({
   imageSrc,
+  isOpen,
   onClose,
-  onCropped,
-  aspect = 16 / 9, // Changed from 820 / 312 to a more common 16:9 aspect ratio
-  outputSize = { width: 1280, height: 720 }, // Adjusted output size to match 16:9 ratio
-}) => {
+  onCropComplete,
+  aspect = 1,
+}: ImageCropperProps) {
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+
+  const handleCropComplete = useCallback((croppedArea: Area, croppedAreaPixels: Area) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  }, []);
+
+  const handleSave = async () => {
+    if (imageSrc && croppedAreaPixels) {
+      const croppedImage = await getCroppedImg(imageSrc, croppedAreaPixels);
+      if (croppedImage) {
+        onCropComplete(croppedImage);
+      }
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>Crop Your Image</DialogTitle>
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="flex h-[90vh] max-w-3xl flex-col gap-0 overflow-hidden p-0 sm:h-[600px]">
+        <DialogHeader className="border-b p-4">
+          <DialogTitle>Adjust Image</DialogTitle>
         </DialogHeader>
 
-        <ImageCropper
-          imageSrc={imageSrc}
-          aspect={aspect}
-          outputSize={outputSize}
-          onComplete={(blob) => {
-            onCropped(blob);
-            onClose();
-          }}
-          onCancel={onClose}
-        />
+        <div className="relative min-h-[300px] w-full flex-1 bg-zinc-900">
+          {imageSrc && (
+            <Cropper
+              image={imageSrc}
+              crop={crop}
+              zoom={zoom}
+              aspect={aspect}
+              onCropChange={setCrop}
+              onCropComplete={handleCropComplete}
+              onZoomChange={setZoom}
+              objectFit="contain"
+              showGrid={true}
+              restrictPosition={false}
+              minZoom={0.1}
+            />
+          )}
+        </div>
+
+        <div className="z-10 space-y-4 border-t bg-white p-4">
+          <div className="flex items-center gap-4">
+            <span className="w-12 text-sm font-medium text-gray-500">Zoom</span>
+            <input
+              type="range"
+              value={zoom}
+              min={0.1}
+              max={3}
+              step={0.1}
+              onChange={(e) => setZoom(Number(e.target.value))}
+              className="h-2 flex-1 cursor-pointer appearance-none rounded-lg bg-gray-200"
+            />
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button onClick={handleSave}>Save & Upload</Button>
+          </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );
-};
-
-export default ImageCropperModal;
+}
