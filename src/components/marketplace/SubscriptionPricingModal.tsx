@@ -57,7 +57,11 @@ export function SubscriptionPricingModal({
             name: "Vande Bharat",
             description: "Subscription Upgrade",
             order_id: data.data.order.id,
-            handler: (response: any) => {
+            handler: (response: {
+              razorpay_payment_id: string;
+              razorpay_order_id: string;
+              razorpay_signature: string;
+            }) => {
               toast.info("Verifying Payment...");
               verifyPayment(
                 {
@@ -89,7 +93,7 @@ export function SubscriptionPricingModal({
           onOpenChange(false); // Close modal to allow interaction with Razorpay
           rzp.open();
         },
-        onError: (err: any) => {
+        onError: (err: unknown) => {
           console.error(err);
           toast.error("Failed to initiate payment");
         },

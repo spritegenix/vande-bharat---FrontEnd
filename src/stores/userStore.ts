@@ -18,6 +18,7 @@ export interface UserInfo {
   state?: string;
   country?: string;
   mobileNumber?: string;
+  role?: string;
 }
 export interface PageInfo {
   _id: string;
@@ -39,7 +40,7 @@ interface UserState {
   pages: PageInfo[];
   activeProfile: ActiveProfile | null;
 
-  setUser: (data: any) => void;
+  setUser: (data: UserInfo | null) => void;
   setPages: (pages: PageInfo[]) => void;
   setActiveProfile: (profile: ActiveProfile) => void;
   resetActiveProfile: () => void;

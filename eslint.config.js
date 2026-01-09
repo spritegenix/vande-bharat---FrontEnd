@@ -1,9 +1,18 @@
 import pkg from "@next/eslint-plugin-next";
-const { flatConfig } = pkg;
+import tseslint from "typescript-eslint";
 import eslintConfigPrettier from "eslint-config-prettier";
 
-export default [
-  flatConfig.recommended,
-  flatConfig.coreWebVitals,
-  eslintConfigPrettier, // Must come last to override conflicting rules
-];
+const { flatConfig } = pkg;
+
+export default tseslint.config(
+  ...tseslint.configs.recommended,
+  {
+    files: ["**/*.{js,jsx,ts,tsx}"],
+    ...flatConfig.recommended,
+  },
+  {
+    files: ["**/*.{js,jsx,ts,tsx}"],
+    ...flatConfig.coreWebVitals,
+  },
+  eslintConfigPrettier,
+);

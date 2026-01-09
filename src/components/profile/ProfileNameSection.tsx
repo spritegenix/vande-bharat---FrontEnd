@@ -1,16 +1,11 @@
 import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { Button } from "../ui/button";
-import { Camera, Pencil, MessageCircle } from "lucide-react";
+import { Camera, MessageCircle } from "lucide-react";
 import { Input } from "../ui/input";
 import ImageCropperModal from "../common/ImageCropperModal";
 import { useMutation } from "@tanstack/react-query";
-import {
-  getPresignedUrl,
-  updateUserProfile,
-  updateUserProfilePic,
-  uploadToS3,
-} from "@/queries/user/user.api";
+import { getPresignedUrl, updateUserProfilePic, uploadToS3 } from "@/queries/user/user.api";
 import { toast } from "sonner";
 import { useUserStore } from "@/stores/userStore";
 import { useParams, useRouter } from "next/navigation";
@@ -81,10 +76,10 @@ export default function ProfileNameSection({
         throw err; // rethrow so onError gets triggered
       }
     },
-    onSuccess: (fileUrl) => {
+    onSuccess: () => {
       toast.success("Profile photo updated!");
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       toast.error("Failed to update profile photo.");
       console.error("onError:", err?.message || err);
     },
@@ -134,12 +129,12 @@ export default function ProfileNameSection({
             {openModal && (
               <ImageCropperModal
                 imageSrc={imageSrc}
-                open={openModal}
+                isOpen={openModal}
                 onClose={() => {
                   setOpenModal(false);
                 }}
                 aspect={1 / 1}
-                onCropped={(blob) => {
+                onCropComplete={(blob) => {
                   setOpenModal(false);
                   const url = URL.createObjectURL(blob);
                   setCroppedImage(url); // set preview
@@ -221,8 +216,9 @@ export default function ProfileNameSection({
                   try {
                     const { url } = await initiateDigilockerVerification(axios);
                     if (url) window.location.href = url;
-                  } catch (error) {
+                  } catch (err: unknown) {
                     toast.error("Failed to initiate verification");
+                    console.error("Failed to initiate verification", err);
                   }
                 }}
               >
