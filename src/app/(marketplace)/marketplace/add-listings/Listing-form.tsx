@@ -33,7 +33,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getMyPages } from "@/queries/user/user.api";
 import { cn } from "@/lib/utils";
 import { SubscriptionPricingModal } from "@/components/marketplace/SubscriptionPricingModal";
-import { json } from "stream/consumers";
+import BecomeSellerModal from "@/components/profile/BecomeSellerModal";
 
 const productSchema = z.object({
   productName: z.string().min(1, "Product name is required"),
@@ -223,6 +223,7 @@ export default function ListingForm() {
       reset();
       setImagePreview([]);
       toast.success("Listing created successfully!");
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error("Create listing error:", error);
       const msg = error?.response?.data?.message || error.message || "Failed to create listing";
@@ -240,24 +241,32 @@ export default function ListingForm() {
     );
   }
 
+  const [isSellerModalOpen, setIsSellerModalOpen] = useState(false);
+
   // Block if no pages
   if (myPages.length === 0) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 p-8 text-center duration-500 animate-in fade-in zoom-in dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="mb-4 rounded-full bg-white p-4 shadow-sm dark:bg-zinc-800">
-          <Store className="h-10 w-10 text-primary" />
+      <>
+        <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 p-8 text-center duration-500 animate-in fade-in zoom-in dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="mb-4 rounded-full bg-white p-4 shadow-sm dark:bg-zinc-800">
+            <Store className="h-10 w-10 text-primary" />
+          </div>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+            Business Page Required
+          </h3>
+          <p className="mt-2 max-w-md text-gray-600 dark:text-gray-400">
+            To maintain quality, marketplace listings can only be created by Business Pages.
+          </p>
+          <Button className="mt-6 font-semibold" onClick={() => setIsSellerModalOpen(true)}>
+            Create Business Page
+          </Button>
         </div>
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white">Business Page Required</h3>
-        <p className="mt-2 max-w-md text-gray-600 dark:text-gray-400">
-          To maintain quality, marketplace listings can only be created by Business Pages.
-        </p>
-        <Button className="mt-6 font-semibold" onClick={() => (window.location.href = "/profile")}>
-          Create Business Page
-        </Button>
-      </div>
+        <BecomeSellerModal open={isSellerModalOpen} onClose={() => setIsSellerModalOpen(false)} />
+      </>
     );
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const selectedPage = myPages.find((p: any) => p._id === selectedPageId);
   return (
     <div className="mx-auto max-w-4xl px-2 pb-12 pt-5 sm:px-6 lg:px-8">
@@ -280,6 +289,7 @@ export default function ListingForm() {
             </div>
             <div className="p-3 sm:p-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 {myPages.map((page: any) => {
                   const isSelected = selectedPageId === page._id;
                   const isPremium =
@@ -404,6 +414,7 @@ export default function ListingForm() {
                           <SelectContent className="max-h-[220px]">
                             {categories?.pages
                               ?.flatMap((page) => page.items)
+                              // eslint-disable-next-line @typescript-eslint/no-explicit-any
                               ?.map((cat: any) => (
                                 <SelectItem key={cat._id} value={cat._id}>
                                   {cat.name}
@@ -567,7 +578,7 @@ export default function ListingForm() {
               <FormField
                 control={control}
                 name="images"
-                render={({ field: { onChange, ref } }) => (
+                render={() => (
                   <FormItem>
                     <FormLabel>Product Images (Max 10)</FormLabel>
                     <FormControl>
