@@ -17,6 +17,7 @@ export interface UserInfo {
   city?: string;
   state?: string;
   country?: string;
+  mobileNumber?: string;
 }
 export interface PageInfo {
   _id: string;

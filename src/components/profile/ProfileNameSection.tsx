@@ -1,7 +1,7 @@
 import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { Button } from "../ui/button";
-import { Camera, Pencil } from "lucide-react";
+import { Camera, Pencil, MessageCircle } from "lucide-react";
 import { Input } from "../ui/input";
 import ImageCropperModal from "../common/ImageCropperModal";
 import { useMutation } from "@tanstack/react-query";
@@ -13,11 +13,12 @@ import {
 } from "@/queries/user/user.api";
 import { toast } from "sonner";
 import { useUserStore } from "@/stores/userStore";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useAuthAxios } from "@/lib/axios";
 import { useSendRequest } from "@/queries/user/user.mutation";
 import { initiateDigilockerVerification } from "@/queries/user/user.api";
 import { ShieldCheck } from "lucide-react";
+import { useStartChat } from "@/queries/chat/chat.queries";
 
 import BecomeSellerModal from "./BecomeSellerModal";
 import { Store } from "lucide-react";
@@ -41,11 +42,13 @@ export default function ProfileNameSection({
     profileImage || "/images/profile/profile-img.webp",
   );
   const params = useParams();
+  const router = useRouter();
   const [openModal, setOpenModal] = useState(false);
   const [openSellerModal, setOpenSellerModal] = useState(false); // New State
   const [croppedImage, setCroppedImage] = useState<string | null>(null);
   const { user } = useUserStore();
   const slug = params.slug as string;
+  const { mutate: startChat, isPending: isStartingChat } = useStartChat();
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -155,7 +158,30 @@ export default function ProfileNameSection({
         </div>
 
         {!canEdit && (
-          <div className="md:m-5 md:mr-9">
+          <div className="flex gap-2 md:m-5 md:mr-9">
+            <Button
+              className="px-4 py-2"
+              variant="outline"
+              disabled={isStartingChat}
+              onClick={() => {
+                console.log("StartChat clicked with recipientId:", profileId);
+                startChat(
+                  { recipientId: profileId },
+                  {
+                    onSuccess: (data) => {
+                      console.log("Success:", data);
+                      router.push(`/chat?conversationId=${data.data._id}`);
+                    },
+                    onError: (err) => {
+                      console.error("StartChat Error:", err);
+                      toast.error("Failed to start chat");
+                    },
+                  },
+                );
+              }}
+            >
+              <MessageCircle className="mr-2 h-4 w-4" /> Message
+            </Button>
             {currentFollowStatus !== "REJECTED" && (
               <Button className="px-4 py-2" onClick={() => handleFollow(profileId)}>
                 {currentFollowStatus === "PENDING"

@@ -33,6 +33,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getMyPages } from "@/queries/user/user.api";
 import { cn } from "@/lib/utils";
 import { SubscriptionPricingModal } from "@/components/marketplace/SubscriptionPricingModal";
+import { json } from "stream/consumers";
 
 const productSchema = z.object({
   productName: z.string().min(1, "Product name is required"),
@@ -242,12 +243,12 @@ export default function ListingForm() {
   // Block if no pages
   if (myPages.length === 0) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 p-8 text-center duration-500 animate-in fade-in zoom-in">
-        <div className="mb-4 rounded-full bg-white p-4 shadow-sm">
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 p-8 text-center duration-500 animate-in fade-in zoom-in dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mb-4 rounded-full bg-white p-4 shadow-sm dark:bg-zinc-800">
           <Store className="h-10 w-10 text-primary" />
         </div>
-        <h3 className="text-xl font-bold text-gray-900">Business Page Required</h3>
-        <p className="mt-2 max-w-md text-gray-600">
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white">Business Page Required</h3>
+        <p className="mt-2 max-w-md text-gray-600 dark:text-gray-400">
           To maintain quality, marketplace listings can only be created by Business Pages.
         </p>
         <Button className="mt-6 font-semibold" onClick={() => (window.location.href = "/profile")}>
@@ -258,12 +259,13 @@ export default function ListingForm() {
   }
 
   const selectedPage = myPages.find((p: any) => p._id === selectedPageId);
-
   return (
-    <div className="mx-auto max-w-4xl px-2 pb-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl px-2 pb-12 pt-5 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Add New Listing</h1>
-        <p className="mt-1 text-sm text-gray-500 sm:text-base">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
+          Add New Listing
+        </h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 sm:text-base">
           Create a new product listing for your business.
         </p>
       </div>
@@ -271,30 +273,31 @@ export default function ListingForm() {
       <Form {...form}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 sm:space-y-8">
           {/* Section 1: Business Profile Selection */}
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div className="flex items-center gap-2 border-b border-gray-200 bg-gray-50 px-3 py-3 sm:px-6 sm:py-4">
-              <Store className="h-5 w-5 text-gray-500" />
-              <h2 className="font-semibold text-gray-800">Business Profile</h2>
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex items-center gap-2 border-b border-gray-200 bg-gray-50 px-3 py-3 dark:border-zinc-800 dark:bg-zinc-800/50 sm:px-6 sm:py-4">
+              <Store className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+              <h2 className="font-semibold text-gray-800 dark:text-gray-100">Business Profile</h2>
             </div>
             <div className="p-3 sm:p-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {myPages.map((page: any) => {
                   const isSelected = selectedPageId === page._id;
-                  const isPremium = page.subscriptionStatus && page.subscriptionStatus !== "free";
+                  const isPremium =
+                    page.subscription?.status && page.subscription?.status !== "free";
 
                   return (
                     <div
                       key={page._id}
                       onClick={() => setSelectedPageId(page._id)}
                       className={cn(
-                        "relative cursor-pointer rounded-lg border-2 p-3 transition-all hover:bg-gray-50 sm:p-4",
+                        "relative cursor-pointer rounded-lg border-2 p-3 transition-all hover:bg-gray-50 dark:hover:bg-zinc-800/50 sm:p-4",
                         isSelected
-                          ? "bg-primary/5 border-primary ring-1 ring-primary"
-                          : "border-gray-200",
+                          ? "bg-primary/5 dark:bg-primary/10 border-primary ring-1 ring-primary"
+                          : "border-gray-200 dark:border-zinc-800",
                       )}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-200">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-200 dark:bg-zinc-800">
                           {page.avatar ? (
                             <img
                               src={page.avatar}
@@ -302,21 +305,23 @@ export default function ListingForm() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <span className="text-sm font-bold text-gray-500">
+                            <span className="text-sm font-bold text-gray-500 dark:text-gray-400">
                               {page.name?.[0]}
                             </span>
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h3 className="truncate font-semibold text-gray-900">{page.name}</h3>
+                          <h3 className="truncate font-semibold text-gray-900 dark:text-gray-100">
+                            {page.name}
+                          </h3>
                           <div className="flex items-center gap-1.5 text-xs">
                             {isPremium ? (
                               <span className="flex items-center gap-1 font-medium text-amber-600">
-                                <Crown className="h-3 w-3" /> {page.subscriptionStatus}
+                                <Crown className="h-3 w-3" /> {page.subscription?.status}
                               </span>
                             ) : (
-                              <span className="capitalize text-gray-500">
-                                {page.subscriptionStatus || "Free"} Plan
+                              <span className="capitalize text-gray-500 dark:text-gray-400">
+                                {page.subscription?.status || "Free"} Plan
                               </span>
                             )}
                           </div>
@@ -332,24 +337,25 @@ export default function ListingForm() {
                 })}
               </div>
 
-              <div className="mt-4 flex items-start gap-2 rounded-md bg-blue-50 p-3 text-sm text-blue-700">
+              <div className="mt-4 flex items-start gap-2 rounded-md bg-blue-50 p-3 text-sm text-blue-700 dark:bg-blue-900/20 dark:text-blue-300">
                 <AlertCircle className="h-5 w-5 shrink-0" />
                 <p>
                   You are posting as <strong>{selectedPage?.name}</strong>.
-                  {selectedPage?.subscriptionStatus === "free" ? (
+                  {!selectedPage?.subscription?.status ||
+                  selectedPage?.subscription?.status === "free" ? (
                     <>
                       {" Free plan allows 3 active listings. "}
                       <button
                         type="button"
                         onClick={() => setIsPricingOpen(true)}
-                        className="font-bold underline hover:text-blue-900"
+                        className="font-bold underline hover:text-blue-900 dark:hover:text-blue-200"
                       >
                         Upgrade for more
                       </button>
                       .
                     </>
                   ) : (
-                    ` ${selectedPage?.subscriptionStatus} plan active.`
+                    ` ${selectedPage?.subscription?.status} plan active.`
                   )}
                 </p>
               </div>
@@ -359,13 +365,14 @@ export default function ListingForm() {
           <SubscriptionPricingModal
             open={isPricingOpen}
             onOpenChange={setIsPricingOpen}
-            currentPlan={selectedPage?.subscriptionStatus || "free"}
+            currentPlan={selectedPage?.subscription?.status || "free"}
+            pageId={selectedPageId}
           />
 
           {/* Section 2: Product Details */}
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div className="border-b border-gray-200 bg-gray-50 px-3 py-3 sm:px-6 sm:py-4">
-              <h2 className="font-semibold text-gray-800">Product Details</h2>
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="border-b border-gray-200 bg-gray-50 px-3 py-3 dark:border-zinc-800 dark:bg-zinc-800/50 sm:px-6 sm:py-4">
+              <h2 className="font-semibold text-gray-800 dark:text-gray-100">Product Details</h2>
             </div>
             <div className="space-y-4 p-3 sm:space-y-6 sm:p-6">
               <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
@@ -419,7 +426,15 @@ export default function ListingForm() {
                     <FormItem>
                       <FormLabel>Price</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="0.00" {...field} />
+                        <Input
+                          type="number"
+                          placeholder="0.00"
+                          {...field}
+                          value={field.value ?? ""}
+                          onChange={(e) =>
+                            field.onChange(e.target.value === "" ? undefined : e.target.value)
+                          }
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -530,9 +545,9 @@ export default function ListingForm() {
           </div>
 
           {/* Section 3: Media */}
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div className="border-b border-gray-200 bg-gray-50 px-3 py-3 sm:px-6 sm:py-4">
-              <h2 className="font-semibold text-gray-800">Media & Contact</h2>
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="border-b border-gray-200 bg-gray-50 px-3 py-3 dark:border-zinc-800 dark:bg-zinc-800/50 sm:px-6 sm:py-4">
+              <h2 className="font-semibold text-gray-800 dark:text-gray-100">Media & Contact</h2>
             </div>
             <div className="space-y-6 p-3 sm:p-6">
               <FormField
@@ -562,7 +577,7 @@ export default function ListingForm() {
                             "flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 transition-colors sm:p-8",
                             isDragging
                               ? "bg-primary/5 border-primary"
-                              : "border-gray-300 hover:bg-gray-50",
+                              : "border-gray-300 hover:bg-gray-50 dark:border-zinc-700 dark:hover:bg-zinc-800/50",
                             "cursor-pointer",
                           )}
                           onClick={() => imageInputRef.current?.click()}
@@ -586,13 +601,13 @@ export default function ListingForm() {
                             ref={imageInputRef}
                             onChange={(e) => handleFiles(Array.from(e.target.files || []))}
                           />
-                          <div className="mb-3 rounded-full bg-gray-100 p-3 sm:p-4">
+                          <div className="mb-3 rounded-full bg-gray-100 p-3 dark:bg-zinc-800 sm:p-4">
                             <UploadCloud className="h-6 w-6 text-gray-400 sm:h-8 sm:w-8" />
                           </div>
-                          <p className="text-center text-sm font-medium text-gray-900">
+                          <p className="text-center text-sm font-medium text-gray-900 dark:text-white">
                             Click to upload or drag and drop
                           </p>
-                          <p className="mt-1 text-center text-xs text-gray-500">
+                          <p className="mt-1 text-center text-xs text-gray-500 dark:text-gray-400">
                             SVG, PNG, JPG or GIF (max. 10 images)
                           </p>
                         </div>
@@ -602,7 +617,7 @@ export default function ListingForm() {
                             {imagePreview.map((src, idx) => (
                               <div
                                 key={idx}
-                                className="group relative aspect-square overflow-hidden rounded-lg border border-gray-200 bg-gray-50"
+                                className="group relative aspect-square overflow-hidden rounded-lg border border-gray-200 bg-gray-50 dark:border-zinc-800 dark:bg-zinc-800"
                               >
                                 <img
                                   src={src}

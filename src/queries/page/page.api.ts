@@ -28,3 +28,8 @@ export const toggleFollowPage = async (axios: AxiosInstance, slug: string) => {
   const response = await axios.post(`/pages/${slug}/follow`);
   return response.data;
 };
+
+export const deletePage = async (axios: AxiosInstance, slug: string) => {
+  const response = await axios.delete(`/pages/${slug}`);
+  return response.data;
+};

@@ -24,7 +24,6 @@ export const createMarketplaceItem = async (axios: AxiosInstance, itemData: any)
 };
 
 export const getMarketplaceItem = async (axios: AxiosInstance, itemSlug: string) => {
-  console.log("Making API call to:", `/marketplace/product/${itemSlug}`);
   const response = await axios.get(`/marketplace/product/${itemSlug}`);
   return response.data;
 };

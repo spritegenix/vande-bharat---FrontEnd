@@ -51,8 +51,15 @@ export default function UserProfile({ className }: UserButtonProps) {
   });
 
   useEffect(() => {
-    // Optional sync logic
-  }, [pagesData]);
+    // If active profile is a page, ensure it still exists in fetched pages
+    if (activeProfile?.type === "page" && pagesData?.data) {
+      const pageExists = pagesData.data.find((p: any) => p._id === activeProfile.id);
+      if (!pageExists) {
+        resetActiveProfile();
+        toast.info("Active business page was removed. Switched to personal profile.");
+      }
+    }
+  }, [pagesData, activeProfile, resetActiveProfile]);
 
   const activePages = pagesData?.data || [];
 

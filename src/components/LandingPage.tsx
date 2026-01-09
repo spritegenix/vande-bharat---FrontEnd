@@ -20,6 +20,8 @@ import Image from "next/image";
 import Link from "next/link";
 import LandingFooter from "./layout/footer/LandingFooter";
 import { motion } from "framer-motion";
+import { useUserStore } from "@/stores/userStore";
+import { redirect } from "next/navigation";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 30 },
@@ -35,8 +37,11 @@ const staggerContainer = {
     },
   },
 };
-
 export default function LandingPage() {
+  const { user } = useUserStore();
+  if (user) {
+    redirect("/feed");
+  }
   return (
     <main className="text-base-content min-h-screen bg-neutral-50 font-sans selection:bg-orange-100 selection:text-orange-900">
       <LandingHeader />

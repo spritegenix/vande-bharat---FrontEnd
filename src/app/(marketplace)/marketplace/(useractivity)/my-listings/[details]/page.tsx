@@ -1,5 +1,5 @@
 "use client";
-import { SquarePen } from "lucide-react";
+import { SquarePen, Trash2, Store, BadgeCheck } from "lucide-react";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,23 +18,30 @@ import { Textarea } from "@/components/ui/textarea";
 import ProductImageGallery from "@/components/marketplace/ProductImageGallery";
 import ProductDetailsDisplay from "@/components/marketplace/ProductDetailsDisplay"; // Import new component
 import ProductEditForm from "@/components/marketplace/ProductEditForm"; // Import new component
-import { useUpdateMarketplaceItem } from "@/queries/marketplace/mutations";
+import {
+  useUpdateMarketplaceItem,
+  useDeleteMarketplaceItem,
+} from "@/queries/marketplace/mutations";
 import { useGetMarketplaceCategories, useGetMarketplaceItem } from "@/queries/marketplace/queries";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useUploadMedia } from "@/hooks/useUploadMedia";
 import { dataURLtoFile } from "@/lib/utils";
 import { a } from "framer-motion/m";
 import { useAuthAxios } from "@/lib/axios";
+import UserAvatar from "@/components/common/UserAvatar";
 
 import { category, formSchema, marketplaceMediaObjectSchema } from "@/types/post";
+import Link from "next/link";
 // Assuming IMedia structure for attachments
 
 export default function Page() {
   const params = useParams();
+  const router = useRouter();
   const detail = params.details as string;
   const axios = useAuthAxios();
   const { data: singleItem, isLoading } = useGetMarketplaceItem(detail);
   const { mutate: updateItem, isSuccess, isPending } = useUpdateMarketplaceItem();
+  const { mutate: deleteItem, isPending: isDeleting } = useDeleteMarketplaceItem();
   const { mutateAsync: uploadMedia } = useUploadMedia(axios, "products");
   const [selectedImage, setSelectedImage] = useState<
     string | z.infer<typeof marketplaceMediaObjectSchema>
@@ -225,15 +232,30 @@ export default function Page() {
     }
   }, [form]); // Dependencies for useCallback
 
+  const handleDelete = () => {
+    if (confirm("Are you sure you want to delete this listing?")) {
+      deleteItem(detail, { onSuccess: () => router.push("/marketplace/my-listings") });
+    }
+  };
+
   if (isLoading) {
     return <div className="p-6 text-center">Loading...</div>;
   }
 
   return (
     <section id="product-detail" className="mb-12">
-      <div className="flex items-center">
+      <div className="flex items-center justify-between">
         <h2 className="p-6 text-2xl dark:text-white">Product Details</h2>
-        {!isEditing && <SquarePen onClick={() => setIsEditing(true)} />}
+        {!isEditing && (
+          <div className="flex gap-2 pr-6">
+            <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+              <SquarePen className="mr-2 h-4 w-4" /> Edit
+            </Button>
+            <Button variant="destructive" size="sm" onClick={handleDelete} disabled={isDeleting}>
+              <Trash2 className="mr-2 h-4 w-4" /> Delete
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="p-6">
@@ -275,7 +297,37 @@ export default function Page() {
                 handleGetLocation={handleGetLocation} // Pass the function as a prop
               />
             </Form>
-            {/* <SellerInfoCard /> */}
+
+            {/* Seller Info (Business Page) */}
+            {singleItem?.sellerPage && (
+              <div className="mt-8 rounded-xl border bg-gray-50 p-6 dark:border-zinc-800 dark:bg-zinc-900">
+                <h3 className="mb-4 flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100">
+                  <Store className="h-4 w-4" /> Seller Information
+                </h3>
+                <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 overflow-hidden rounded-full border bg-white dark:border-zinc-700 dark:bg-zinc-800">
+                    <UserAvatar avatar={singleItem.sellerPage.avatar} className="h-full w-full" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1 font-medium text-gray-900 dark:text-gray-100">
+                      {singleItem.sellerPage.name}
+                      {singleItem?.sellerPage?.isVerified && (
+                        <span className="flex items-center rounded-full">
+                          <BadgeCheck className="h-6 w-6 text-blue-500" />
+                        </span>
+                      )}
+                    </div>
+                    <Link
+                      href={`/profile/${singleItem.sellerPage.slug}`}
+                      target="_blank"
+                      className="text-sm text-blue-600 hover:underline dark:text-blue-400"
+                    >
+                      View Business Page
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

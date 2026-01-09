@@ -16,6 +16,7 @@ import {
   Heart,
   Inbox,
   Home,
+  MessageCircle,
 } from "lucide-react";
 import Modal from "../elements/Modal";
 import CreatePageForm from "./CreatePageForm";
@@ -29,6 +30,7 @@ import { Button } from "../ui/button";
 import { useUser } from "@clerk/nextjs";
 import { useUserStore } from "@/stores/userStore";
 import { useFollowingUsers } from "@/queries/user/user.queries";
+import { useUnreadChatCount } from "@/queries/chat/chat.queries";
 
 interface MenuBarProps {
   className?: string;
@@ -40,6 +42,22 @@ interface MenuTabProps {
   label: string;
   className?: string;
   [key: string]: any;
+}
+
+function ChatMenuTab() {
+  const user = useUserStore((state) => state.user);
+  const unreadCount = useUnreadChatCount(user?._id);
+
+  return (
+    <div className="relative">
+      <MenuTab icon={<MessageCircle />} label="Messages" href="/chat" />
+      {unreadCount > 0 && (
+        <span className="absolute left-8 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white">
+          {unreadCount > 9 ? "9+" : unreadCount}
+        </span>
+      )}
+    </div>
+  );
 }
 
 export default function MenuBarMarketplace({ className }: MenuBarProps) {
@@ -64,7 +82,7 @@ export default function MenuBarMarketplace({ className }: MenuBarProps) {
         <p>My Activity</p>
         <MenuTab icon={<ClipboardList />} label="My Listings" href="/marketplace/my-listings" />
         <MenuTab icon={<Heart />} label="Wishlist" href="/marketplace/wishlist" />
-        {/* <MenuTab icon={<Inbox />} label="Inbox" href="/marketplace/inbox" /> */}
+        <ChatMenuTab />
       </div>
       {/* Create Page Modal  */}
       {isCreatePageOpen && (

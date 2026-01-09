@@ -67,7 +67,7 @@ export default function LayoutClient({ children }: any) {
             </motion.nav>
           )}
         </AnimatePresence>
-        <section className="col-span-12 min-h-screen lg:col-span-7">{children}</section>
+        <section className="col-span-12 min-h-[80vh] lg:col-span-7">{children}</section>
         <aside className="col-span-3 hidden border-l sm:block">
           <RightSidebar />
         </aside>

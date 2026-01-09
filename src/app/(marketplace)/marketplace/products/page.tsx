@@ -18,17 +18,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const MarketplaceItemSkeleton = () => (
-  <div className="product-card duration-600 animate-none cursor-pointer overflow-hidden rounded-xl bg-white shadow-sm transition-all hover:shadow-lg">
+  <div className="product-card duration-600 animate-none cursor-pointer overflow-hidden rounded-xl bg-white shadow-sm transition-all hover:shadow-lg dark:border dark:border-zinc-800 dark:bg-zinc-900">
     <div className="relative">
-      <div className="h-48 w-full bg-gray-200"></div>
-      <div className="absolute right-3 top-3 h-9 w-9 rounded-full bg-gray-300 p-2 shadow-md"></div>
+      <div className="h-48 w-full bg-gray-200 dark:bg-zinc-800"></div>
+      <div className="absolute right-3 top-3 h-9 w-9 rounded-full bg-gray-300 p-2 shadow-md dark:bg-zinc-700"></div>
     </div>
     <div className="flex flex-col p-4">
-      <div className="mb-2 h-5 w-3/4 rounded-md bg-gray-200"></div>
-      <div className="mb-3 h-4 w-full rounded-md bg-gray-200"></div>
-      <div className="mb-3 h-4 w-2/3 rounded-md bg-gray-200"></div>
+      <div className="mb-2 h-5 w-3/4 rounded-md bg-gray-200 dark:bg-zinc-800"></div>
+      <div className="mb-3 h-4 w-full rounded-md bg-gray-200 dark:bg-zinc-800"></div>
+      <div className="mb-3 h-4 w-2/3 rounded-md bg-gray-200 dark:bg-zinc-800"></div>
       <div className="flex items-center justify-between">
-        <div className="h-6 w-1/4 rounded-md bg-gray-200"></div>
+        <div className="h-6 w-1/4 rounded-md bg-gray-200 dark:bg-zinc-800"></div>
       </div>
     </div>
   </div>
@@ -122,13 +122,25 @@ export default function Page() {
                 key={item._id}
                 ref={index === marketplaceItems.length - 1 ? lastItemRef : null}
               >
-                <div className="product-card cursor-pointer overflow-hidden rounded-xl bg-white shadow-sm transition-all duration-200 hover:shadow-lg">
+                <div className="product-card cursor-pointer overflow-hidden rounded-xl bg-white shadow-sm transition-all duration-200 hover:shadow-lg dark:border dark:border-zinc-800 dark:bg-zinc-900">
                   <div className="relative">
                     <img
                       className="h-48 w-full object-cover"
                       src={item.attachments[0]?.url}
                       alt={item.title}
                     />
+                    <div className="absolute left-2 top-2 flex flex-col gap-1">
+                      {item.isInOffer && (
+                        <span className="rounded bg-red-500 px-2 py-0.5 text-xs font-semibold text-white">
+                          Offer
+                        </span>
+                      )}
+                      {(item.isPromoted || item.isFeatured) && (
+                        <span className="rounded bg-yellow-400 px-2 py-0.5 text-xs font-bold text-yellow-900 shadow-sm">
+                          Featured
+                        </span>
+                      )}
+                    </div>
                     <div className="absolute right-3 top-3 flex items-center gap-2">
                       <button
                         className="rounded-full bg-white p-2 shadow-md transition-colors hover:bg-gray-100"
@@ -180,13 +192,15 @@ export default function Page() {
                     </div>
                   </div>
                   <div className="flex flex-col p-4">
-                    <h3 className="mb-2 font-semibold text-gray-900">{item.title}</h3>
-                    <p className="mb-3 text-sm text-gray-600">
-                      {item.description.substring(0, 100) + "..."}
+                    <h3 className="mb-2 font-semibold text-gray-900 dark:text-gray-100">
+                      {item.title}
+                    </h3>
+                    <p className="mb-3 line-clamp-2 break-words text-sm text-gray-600 dark:text-gray-400">
+                      {item.description}
                     </p>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold text-primary">
+                      <span className="text-lg font-bold text-primary dark:text-primary">
                         {item.currency} {NumberComma(item?.price)}
                       </span>
                     </div>

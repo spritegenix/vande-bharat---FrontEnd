@@ -5,6 +5,7 @@ import {
   deleteMarketplaceItem,
 } from "./marketplace.api";
 import { useAuthAxios } from "@/lib/axios";
+import { toast } from "sonner";
 
 export const useCreateMarketplaceItem = () => {
   const queryClient = useQueryClient();
@@ -13,6 +14,7 @@ export const useCreateMarketplaceItem = () => {
     mutationFn: (itemData: any) => createMarketplaceItem(axios, itemData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["marketplace-items"] });
+      queryClient.invalidateQueries({ queryKey: ["my-marketplace-items"] });
     },
   });
 };
@@ -36,7 +38,8 @@ export const useDeleteMarketplaceItem = () => {
   return useMutation({
     mutationFn: (itemSlug: string) => deleteMarketplaceItem(axios, itemSlug),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["marketplace-items"] });
+      toast.error("Listing deleted successfully");
+      queryClient.invalidateQueries({ queryKey: ["my-marketplace-items"] });
     },
   });
 };
