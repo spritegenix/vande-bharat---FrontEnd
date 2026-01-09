@@ -82,10 +82,6 @@ export default function ProductDetailsDisplay({
           <span className="w-24 text-sm text-neutral-400">Category:</span>
           <span className="text-sm text-neutral-500">{categoryName}</span>
         </div>
-        <div className="flex items-center">
-          <span className="w-24 text-sm text-neutral-400">Category:</span>
-          <span className="text-sm text-neutral-500">{categoryName}</span>
-        </div>
 
         <div className="mt-4 border-t border-gray-100 pt-4">
           <button

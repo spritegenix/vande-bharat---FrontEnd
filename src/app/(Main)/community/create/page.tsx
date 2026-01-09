@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -57,7 +57,7 @@ export type CommunityFormValues = z.infer<typeof communityFormSchema>;
 /* -------------------------------------------------------------------------- */
 export default function CommunityPage() {
   /* ------------------------------- Image state ------------------------------ */
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  // const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [croppedImage, setCroppedImage] = useState<Blob | null>(null);
   const [openCropper, setOpenCropper] = useState(false);
@@ -139,7 +139,7 @@ export default function CommunityPage() {
 
     mutate(payloadToSend);
     reset();
-    setImageFile(null);
+    // setImageFile(null);
     setImagePreview(null);
     setCroppedImage(null);
   };
@@ -285,7 +285,7 @@ export default function CommunityPage() {
                             const file = e.target.files?.[0];
                             field.onChange(file);
                             if (file) {
-                              setImageFile(file);
+                              // setImageFile(file);
                               const reader = new FileReader();
                               reader.onloadend = () => {
                                 setImagePreview(reader.result as string);
@@ -304,7 +304,7 @@ export default function CommunityPage() {
                 {imagePreview && (
                   <ImageCropperModal
                     imageSrc={imagePreview}
-                    open={openCropper}
+                    isOpen={openCropper}
                     onClose={() => {
                       setOpenCropper(false);
                       // Optionally reset image states if you want:
@@ -313,7 +313,7 @@ export default function CommunityPage() {
                       // setValue("banner", null);
                       if (fileInputRef.current) fileInputRef.current.value = "";
                     }}
-                    onCropped={(blob) => {
+                    onCropComplete={(blob) => {
                       setCroppedImage(blob);
                     }}
                   />

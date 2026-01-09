@@ -20,6 +20,20 @@ export const useGetMarketplaceItems = ({ category }: { category: string | null }
   });
 };
 
+export const useGetPageListings = (pageId: string) => {
+  const axios = useAuthAxios();
+  return useInfiniteQuery({
+    queryKey: ["page-listings", pageId],
+    queryFn: ({ pageParam = null }) => getMarketplaceItems(axios, pageParam, null, pageId),
+    getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
+    refetchOnWindowFocus: false,
+    staleTime: 1000 * 60 * 2,
+    retry: 1,
+    initialPageParam: null,
+    enabled: !!pageId,
+  });
+};
+
 export const useGetMarketplaceItem = (itemSlug: string) => {
   const axios = useAuthAxios();
   const isEnabled = !!itemSlug;

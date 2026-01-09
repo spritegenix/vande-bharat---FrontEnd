@@ -66,7 +66,7 @@ export default function CoverImage({
         throw err; // rethrow so onError gets triggered
       }
     },
-    onSuccess: (fileUrl) => {
+    onSuccess: () => {
       toast.success("Cover photo updated!");
       if (entityType === "community") {
         queryClient.invalidateQueries({ queryKey: ["community-by-slug"] });
@@ -74,7 +74,7 @@ export default function CoverImage({
         queryClient.invalidateQueries({ queryKey: ["user-by-id"] });
       }
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       toast.error("Failed to update cover photo.");
       console.error("onError:", err?.message || err);
     },
@@ -129,11 +129,11 @@ export default function CoverImage({
       {modelOpen && (
         <ImageCropperModal
           imageSrc={selectedImage}
-          open={modelOpen}
+          isOpen={modelOpen}
           onClose={() => {
             setModelOpen(false);
           }}
-          onCropped={(blob) => {
+          onCropComplete={(blob) => {
             setModelOpen(false);
             const url = URL.createObjectURL(blob);
             setImageSrc(url); // set preview

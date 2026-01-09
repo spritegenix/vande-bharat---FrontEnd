@@ -1,23 +1,22 @@
 import Image from "next/image";
 import React, { useRef, useState } from "react";
 import { Button } from "../ui/button";
-import { Camera, Pencil } from "lucide-react";
+import { Camera, MessageCircle } from "lucide-react";
 import { Input } from "../ui/input";
 import ImageCropperModal from "../common/ImageCropperModal";
 import { useMutation } from "@tanstack/react-query";
-import {
-  getPresignedUrl,
-  updateUserProfile,
-  updateUserProfilePic,
-  uploadToS3,
-} from "@/queries/user/user.api";
+import { getPresignedUrl, updateUserProfilePic, uploadToS3 } from "@/queries/user/user.api";
 import { toast } from "sonner";
 import { useUserStore } from "@/stores/userStore";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useAuthAxios } from "@/lib/axios";
 import { useSendRequest } from "@/queries/user/user.mutation";
 import { initiateDigilockerVerification } from "@/queries/user/user.api";
 import { ShieldCheck } from "lucide-react";
+import { useStartChat } from "@/queries/chat/chat.queries";
+
+import BecomeSellerModal from "./BecomeSellerModal";
+import { Store } from "lucide-react";
 
 export default function ProfileNameSection({
   profileImage,
@@ -38,10 +37,13 @@ export default function ProfileNameSection({
     profileImage || "/images/profile/profile-img.webp",
   );
   const params = useParams();
+  const router = useRouter();
   const [openModal, setOpenModal] = useState(false);
+  const [openSellerModal, setOpenSellerModal] = useState(false); // New State
   const [croppedImage, setCroppedImage] = useState<string | null>(null);
   const { user } = useUserStore();
   const slug = params.slug as string;
+  const { mutate: startChat, isPending: isStartingChat } = useStartChat();
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -74,10 +76,10 @@ export default function ProfileNameSection({
         throw err; // rethrow so onError gets triggered
       }
     },
-    onSuccess: (fileUrl) => {
+    onSuccess: () => {
       toast.success("Profile photo updated!");
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       toast.error("Failed to update profile photo.");
       console.error("onError:", err?.message || err);
     },
@@ -127,12 +129,12 @@ export default function ProfileNameSection({
             {openModal && (
               <ImageCropperModal
                 imageSrc={imageSrc}
-                open={openModal}
+                isOpen={openModal}
                 onClose={() => {
                   setOpenModal(false);
                 }}
                 aspect={1 / 1}
-                onCropped={(blob) => {
+                onCropComplete={(blob) => {
                   setOpenModal(false);
                   const url = URL.createObjectURL(blob);
                   setCroppedImage(url); // set preview
@@ -151,7 +153,30 @@ export default function ProfileNameSection({
         </div>
 
         {!canEdit && (
-          <div className="md:m-5 md:mr-9">
+          <div className="flex gap-2 md:m-5 md:mr-9">
+            <Button
+              className="px-4 py-2"
+              variant="outline"
+              disabled={isStartingChat}
+              onClick={() => {
+                console.log("StartChat clicked with recipientId:", profileId);
+                startChat(
+                  { recipientId: profileId },
+                  {
+                    onSuccess: (data) => {
+                      console.log("Success:", data);
+                      router.push(`/chat?conversationId=${data.data._id}`);
+                    },
+                    onError: (err) => {
+                      console.error("StartChat Error:", err);
+                      toast.error("Failed to start chat");
+                    },
+                  },
+                );
+              }}
+            >
+              <MessageCircle className="mr-2 h-4 w-4" /> Message
+            </Button>
             {currentFollowStatus !== "REJECTED" && (
               <Button className="px-4 py-2" onClick={() => handleFollow(profileId)}>
                 {currentFollowStatus === "PENDING"
@@ -164,24 +189,36 @@ export default function ProfileNameSection({
           </div>
         )}
 
-        {/* {canEdit && (
+        {canEdit && (
           <div className="flex gap-2 md:m-5 md:mr-9">
+            {/* New Become Seller Button */}
+            {user?.role !== "business" && (
+              <Button
+                className="border border-blue-200 bg-blue-100 px-4 py-2 text-blue-700 hover:bg-blue-200"
+                variant="ghost"
+                onClick={() => setOpenSellerModal(true)}
+              >
+                <Store className="mr-2 h-4 w-4" /> Become a Seller
+              </Button>
+            )}
+
             {user?.isAadhaarVerified ? (
               <Button
                 className="border border-green-200 bg-green-100 px-4 py-2 text-green-700 hover:bg-green-200"
                 variant="ghost"
               >
-                <ShieldCheck className="mr-2 hidden h-4 w-4" /> Verified
+                <ShieldCheck className="mr-2 h-4 w-4" /> Verified
               </Button>
             ) : (
               <Button
-                className="px-4 py-2 text-white"
+                className="hidden px-4 py-2 text-white"
                 onClick={async () => {
                   try {
                     const { url } = await initiateDigilockerVerification(axios);
                     if (url) window.location.href = url;
-                  } catch (error) {
+                  } catch (err: unknown) {
                     toast.error("Failed to initiate verification");
+                    console.error("Failed to initiate verification", err);
                   }
                 }}
               >
@@ -189,8 +226,9 @@ export default function ProfileNameSection({
               </Button>
             )}
           </div>
-        )} */}
+        )}
       </div>
+      <BecomeSellerModal open={openSellerModal} onClose={() => setOpenSellerModal(false)} />
     </div>
   );
 }

@@ -52,11 +52,13 @@
     "react-bootstrap-typeahead": "^7.0.0-rc.4",
     "react-day-picker": "8.10.1",
     "react-dom": "^19.2.1",
-    "react-easy-crop": "^5.5.0",
+    "react-easy-crop": "^5.5.6",
     "react-hook-form": "^7.56.2",
     "react-icons": "^5.4.0",
     "react-intersection-observer": "^9.16.0",
+    "react-is": "^19.2.3",
     "react-linkify-it": "^1.0.8",
+    "react-razorpay": "^3.0.1",
     "recharts": "^3.5.1",
     "sonner": "^2.0.3",
     "swiper": "^11.2.2",
@@ -71,12 +73,14 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^9.39.2",
     "eslint-config-prettier": "^10.0.1",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.0",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "typescript-eslint": "^8.52.0"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

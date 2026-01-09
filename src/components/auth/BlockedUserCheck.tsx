@@ -46,13 +46,13 @@ export default function BlockedUserCheck({ children }: { children: React.ReactNo
     setIsMounted(true);
   }, []);
 
-  console.log("BlockedUserCheck Render:", {
-    isMounted,
-    isAuthChecking,
-    isFetching,
-    isError,
-    blocked: userData?.isBlocked,
-  });
+  // console.log("BlockedUserCheck Render:", {
+  //   isMounted,
+  //   isAuthChecking,
+  //   isFetching,
+  //   isError,
+  //   blocked: userData?.isBlocked,
+  // });
 
   useEffect(() => {
     // Only proceed when loading is finished

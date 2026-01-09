@@ -5,6 +5,7 @@ import GlobalSearch from "@/components/elements/globalSearch/GlobalSearch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import Link from "next/link";
 import AuthButton from "./AuthButton";
+import ChatLink from "./ChatLink";
 import Notification from "./Notification";
 import { AlignJustify, Search, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -36,6 +37,7 @@ export default function Header({ setIsLeftMenuOpen, isSearchOpen = false, setSea
               </Tooltip> */}
               {/* Notification  */}
               <Notification />
+              <ChatLink />
               {/* Theme Toggle */}
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -77,6 +79,7 @@ export default function Header({ setIsLeftMenuOpen, isSearchOpen = false, setSea
                 {theme === "dark" ? <Sun /> : <Moon />}
               </button> */}
               {/* Auth Button  */}
+              <ChatLink />
               <AuthButton />
             </div>
           </div>

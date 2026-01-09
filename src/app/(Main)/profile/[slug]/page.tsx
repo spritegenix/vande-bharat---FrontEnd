@@ -2,30 +2,51 @@
 import ProfileSkeleton from "@/components/skeletons/ProfileSkeleton";
 import CoverImage from "@/components/profile/CoverImage";
 import ProfileCategory from "@/components/profile/ProfileCategory";
-import { useCurrentUser, useUserById } from "@/queries/user/user.queries";
-import { useUserStore } from "@/stores/userStore";
+import { useUserById } from "@/queries/user/user.queries";
+import { useGetPageBySlug } from "@/queries/page/page.queries";
+import BusinessProfileView from "@/components/profile/BusinessProfileView";
 import { useParams } from "next/navigation";
-import React, { useEffect } from "react";
+import React from "react";
+
+// Existing User View Logic
+const UserProfileSection = ({ user, slug }: { user: any; slug: string }) => (
+  <div>
+    <CoverImage
+      coverImage={user?.banner}
+      profileImage={user?.avatar}
+      name={user?.name}
+      followStatus={user?.followStatus}
+      profileId={user?._id}
+    />
+    <ProfileCategory slug={slug} />
+  </div>
+);
 
 export default function IndividualProfilePage() {
   const params = useParams();
-  const usersSlug = params.slug as string;
+  const slug = params.slug as string;
 
-  // const { data, isLoading, isError } = useCurrentUser({ fields: "banner,name,avatar,slug" });
-  const { data: user, isLoading, isError } = useUserById(usersSlug);
+  // Fetch both parallely
+  // Note: One will likely fail (404).
+  const { data: user, isLoading: userLoading } = useUserById(slug);
+  const { data: page, isLoading: pageLoading } = useGetPageBySlug(slug);
+
+  const isLoading = userLoading || pageLoading;
 
   if (isLoading) return <ProfileSkeleton />;
-  if (isError) return <p>Failed to load user.</p>;
+
+  if (user) {
+    return <UserProfileSection user={user} slug={slug} />;
+  }
+
+  if (page) {
+    return <BusinessProfileView page={page} slug={slug} />;
+  }
+
   return (
-    <div>
-      <CoverImage
-        coverImage={user?.banner}
-        profileImage={user?.avatar}
-        name={user?.name}
-        followStatus={user?.followStatus}
-        profileId={user?._id}
-      />
-      <ProfileCategory slug={usersSlug} />
+    <div className="flex min-h-[50vh] flex-col items-center justify-center">
+      <h2 className="text-xl font-semibold">Profile not found</h2>
+      <p className="text-gray-500">The user or page you are looking for does not exist.</p>
     </div>
   );
 }
